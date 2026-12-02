@@ -201,9 +201,10 @@ const Projects = () => {
                 </span>
                 <button
                   type="button"
-                  onClick={()=>{
-                    setEditingProject(project)
-                    setIsModalOpen(true)}}
+                  onClick={() => {
+                    setEditingProject(project);
+                    setIsModalOpen(true);
+                  }}
                   title="Delete project"
                   className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-black/10 hover:text-bp-navy"
                 >
@@ -232,7 +233,10 @@ const Projects = () => {
                   </p>
                 </div>
 
-                <button className="text-sm font-medium text-bp-slate transition hover:text-bp-navy">
+                <button
+                  onClick={() => window.open(project.repositoryUrl, "_blank")}
+                  className="text-sm font-medium text-bp-slate transition hover:text-bp-navy"
+                >
                   View Project →
                 </button>
               </div>
@@ -307,6 +311,11 @@ const Projects = () => {
                   name="pName"
                   id="pName"
                   value={editingProject?.name}
+                  onChange={(e) =>
+                    setEditingProject((prev) =>
+                      prev ? { ...prev, name: e.target.value } : prev,
+                    )
+                  }
                   required
                   className="h-10 w-full rounded-lg border border-gray-300 px-4 outline-none focus:border-gray-600"
                 />
@@ -319,7 +328,12 @@ const Projects = () => {
                 </label>
 
                 <textarea
-                value={editingProject?.description}
+                  value={editingProject?.description}
+                  onChange={(e) =>
+                    setEditingProject((prev) =>
+                      prev ? { ...prev, description: e.target.value } : prev,
+                    )
+                  }
                   name="pDescription"
                   id="pDescription"
                   className="h-30 w-full resize-none rounded-lg border border-gray-300 p-4 outline-none focus:border-gray-600"
@@ -333,7 +347,12 @@ const Projects = () => {
                 </label>
 
                 <input
-                value={editingProject?.repositoryUrl}
+                  value={editingProject?.repositoryUrl}
+                  onChange={(e) => {
+                    setEditingProject((prev) =>
+                      prev ? { ...prev, repositoryUrl: e.target.value } : prev,
+                    );
+                  }}
                   type="url"
                   name="pUrl"
                   id="pUrl"
