@@ -19,6 +19,18 @@ type Project = {
   members: number;
 };
 
+type ProjectForm = {
+  name: string;
+  description: string;
+  repositoryUrl: string;
+};
+
+const emptyForm: ProjectForm = {
+  name: "",
+  description: "",
+  repositoryUrl: "",
+};
+
 const Projects = () => {
   const [search, setSearch] = useState("");
 
@@ -54,54 +66,90 @@ const Projects = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [deleting, setDeleting] = useState<Project | null>(null);
+  const [formData, setFormData] = useState<ProjectForm>(emptyForm);
+
+  // Open Create Modal
+  const openCreateModal = () => {
+    setEditingProject(null);
+    setFormData(emptyForm);
+    setIsModalOpen(true);
+  };
+
+  // Open Edit Modal
+  const openEditModal = (project: Project) => {
+    setEditingProject(project);
+
+    setFormData({
+      name: project.name,
+      description: project.description,
+      repositoryUrl: project.repositoryUrl,
+    });
+
+    setIsModalOpen(true);
+  };
+
+  // Handle Form Input Changes
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   // Create Project
   const handleCreateProject = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-
     const newProject: Project = {
       id: crypto.randomUUID(),
-      name: formData.get("pName")?.toString().trim() || "",
-      description: formData.get("pDescription")?.toString() || "",
-      repositoryUrl: formData.get("pUrl")?.toString() || "",
+      name: formData.name.trim(),
+      description: formData.description,
+      repositoryUrl: formData.repositoryUrl,
       status: "Active",
       issues: 0,
       members: 1,
     };
 
     setProjects((prev) => [...prev, newProject]);
+    closeModal();
+  };
 
-    form.reset();
+  // Edit Project
+  const handleEditProject = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!editingProject) return;
+
+    setProjects((prev) =>
+      prev.map((project) =>
+        project.id === editingProject.id
+          ? {
+              ...project,
+              ...formData,
+              name: formData.name.trim(),
+            }
+          : project,
+      ),
+    );
+
+    closeModal();
+  };
+
+  // Close Modal
+  const closeModal = () => {
     setIsModalOpen(false);
+    setEditingProject(null);
+    setFormData(emptyForm);
   };
 
   // Delete Project
   const handleDeleteProject = (id: string) => {
     setProjects((prev) => prev.filter((project) => project.id !== id));
-  };
-
-  // Edit project
-  const handleEditProject = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const formData = new FormData(e.currentTarget);
-
-    const updatedProject = {
-      name: formData.get("pName")?.toString().trim() || "",
-      description: formData.get("pDescription")?.toString() || "",
-      repositoryUrl: formData.get("pUrl")?.toString() || "",
-    };
-
-    setProjects((prev) =>
-      prev.map((project) =>
-        project.id === editingProject?.id
-          ? { ...project, ...updatedProject }
-          : project,
-      ),
-    );
   };
 
   // Search Projects
@@ -121,7 +169,8 @@ const Projects = () => {
         </div>
 
         <button
-          onClick={() => setIsModalOpen(true)}
+          type="button"
+          onClick={openCreateModal}
           className="cursor-pointer rounded-lg bg-bp-navy px-4 py-3 text-sm font-medium text-white transition hover:bg-bp-slate"
         >
           <span className="flex items-center gap-2">
@@ -148,7 +197,10 @@ const Projects = () => {
           />
         </div>
 
-        <button className="ml-3 mt-5 flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-bp-navy transition hover:bg-gray-50">
+        <button
+          type="button"
+          className="ml-3 mt-5 flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-bp-navy transition hover:bg-gray-50"
+        >
           <ListFilter size={18} className="text-bp-slate" />
           Filter
         </button>
@@ -181,15 +233,15 @@ const Projects = () => {
                 <button
                   type="button"
                   title="Delete project"
-                  onClick={() => handleDeleteProject(project.id)}
+                  onClick={() => setDeleting(project)}
                   className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 size={18} />
                 </button>
               </div>
 
-              {/* Status Badge */}
-              <div className="mt-4 flex items-center">
+              {/* Status and Edit */}
+              <div className="mt-4 flex items-center justify-between">
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     project.status === "Active"
@@ -199,14 +251,12 @@ const Projects = () => {
                 >
                   {project.status}
                 </span>
+
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingProject(project);
-                    setIsModalOpen(true);
-                  }}
-                  title="Delete project"
-                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-black/10 hover:text-bp-navy"
+                  onClick={() => openEditModal(project)}
+                  title="Edit project"
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-bp-navy"
                 >
                   <Edit size={18} />
                 </button>
@@ -234,7 +284,18 @@ const Projects = () => {
                 </div>
 
                 <button
-                  onClick={() => window.open(project.repositoryUrl, "_blank")}
+                  type="button"
+                  onClick={() => {
+                    if (project.repositoryUrl) {
+                      window.open(
+                        project.repositoryUrl,
+                        "_blank",
+                        "noopener,noreferrer",
+                      );
+                    } else {
+                      alert("No repository URL available!");
+                    }
+                  }}
                   className="text-sm font-medium text-bp-slate transition hover:text-bp-navy"
                 >
                   View Project →
@@ -269,7 +330,8 @@ const Projects = () => {
             </p>
 
             <button
-              onClick={() => setIsModalOpen(true)}
+              type="button"
+              onClick={openCreateModal}
               className="mt-5 flex items-center gap-2 rounded-lg bg-bp-navy px-5 py-3 text-sm font-medium text-white transition hover:bg-bp-slate"
             >
               <Plus size={18} />
@@ -279,13 +341,13 @@ const Projects = () => {
         )}
       </div>
 
-      {/* Create Project Modal */}
+      {/* Create / Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="relative w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
             <button
               type="button"
-              onClick={() => setIsModalOpen(false)}
+              onClick={closeModal}
               title="Close modal"
               className="absolute right-4 top-4 flex size-8 cursor-pointer items-center justify-center rounded-lg bg-bp-charcoal/70 text-white transition hover:bg-bp-charcoal"
             >
@@ -293,11 +355,13 @@ const Projects = () => {
             </button>
 
             <h2 className="text-xl font-bold text-bp-navy">
-              Create New Project
+              {editingProject ? "Edit Project" : "Create New Project"}
             </h2>
 
             <form
-              onSubmit={handleCreateProject}
+              onSubmit={
+                editingProject ? handleEditProject : handleCreateProject
+              }
               className="mt-5 flex flex-col gap-3"
             >
               {/* Project Name */}
@@ -308,14 +372,10 @@ const Projects = () => {
 
                 <input
                   type="text"
-                  name="pName"
+                  name="name"
                   id="pName"
-                  value={editingProject?.name}
-                  onChange={(e) =>
-                    setEditingProject((prev) =>
-                      prev ? { ...prev, name: e.target.value } : prev,
-                    )
-                  }
+                  value={formData.name}
+                  onChange={handleChange}
                   required
                   className="h-10 w-full rounded-lg border border-gray-300 px-4 outline-none focus:border-gray-600"
                 />
@@ -328,14 +388,10 @@ const Projects = () => {
                 </label>
 
                 <textarea
-                  value={editingProject?.description}
-                  onChange={(e) =>
-                    setEditingProject((prev) =>
-                      prev ? { ...prev, description: e.target.value } : prev,
-                    )
-                  }
-                  name="pDescription"
+                  name="description"
                   id="pDescription"
+                  value={formData.description}
+                  onChange={handleChange}
                   className="h-30 w-full resize-none rounded-lg border border-gray-300 p-4 outline-none focus:border-gray-600"
                 />
               </div>
@@ -347,15 +403,11 @@ const Projects = () => {
                 </label>
 
                 <input
-                  value={editingProject?.repositoryUrl}
-                  onChange={(e) => {
-                    setEditingProject((prev) =>
-                      prev ? { ...prev, repositoryUrl: e.target.value } : prev,
-                    );
-                  }}
                   type="url"
-                  name="pUrl"
+                  name="repositoryUrl"
                   id="pUrl"
+                  value={formData.repositoryUrl}
+                  onChange={handleChange}
                   className="h-10 w-full rounded-lg border border-gray-300 px-4 outline-none focus:border-gray-600"
                 />
               </div>
@@ -364,9 +416,66 @@ const Projects = () => {
                 type="submit"
                 className="h-10 w-full cursor-pointer rounded-lg bg-bp-navy px-4 text-white transition hover:bg-bp-charcoal"
               >
-                Create Project
+                {editingProject ? "Save Changes" : "Create Project"}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {deleting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          {/* Confirmation Modal */}
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+              <h2 className="text-xl font-bold text-bp-navy">BugPilot</h2>
+
+              <span className=" px-3 py-1 text-xs font-medium text-bp-charcoal">
+                Confirmation Required
+              </span>
+            </div>
+
+            {/* Confirmation Message */}
+            <div className="mt-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Trash2 size={20} className="text-bp-navy" />
+
+                <h2 className="text-xl font-bold text-bp-navy">
+                  Delete this project?
+                </h2>
+              </div>
+
+              <p className="text-sm leading-6 text-gray-500">
+                Are you sure you want to delete{" "}
+                <span className="font-semibold text-bp-navy">
+                  {deleting.name}
+                </span>
+                ? This action cannot be undone.
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setDeleting(null)}
+                type="button"
+                className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-bp-charcoal transition hover:bg-gray-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleDeleteProject(deleting.id);
+                  setDeleting(null);
+                }}
+                className="cursor-pointer rounded-lg bg-bp-navy px-4 py-2 text-sm font-medium text-white transition hover:bg-bp-slate"
+              >
+                Delete Project
+              </button>
+            </div>
           </div>
         </div>
       )}
