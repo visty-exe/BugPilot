@@ -7,21 +7,26 @@ import Repositories from "./pages/Repositories";
 import Debugger from "./pages/Debugger";
 import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
+import { ProjectProvider } from "./context/ProjectContext";
+import ProjectDetails from "./pages/ProjectDetails";
 
 const App = () => {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/issues" element={<Issues />} />
-          <Route path="/repositories" element={<Repositories />} />
-          <Route path="/debugger" element={<Debugger />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/settings" element={<Settings />} />
-        </Route>
-      </Routes>
+      <ProjectProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/issues" element={<Issues />} />
+            <Route path="/repositories" element={<Repositories />} />
+            <Route path="/debugger" element={<Debugger />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/projects/:id" element={<ProjectDetails />} />
+          </Route>
+        </Routes>
+      </ProjectProvider>
     </BrowserRouter>
   );
 };

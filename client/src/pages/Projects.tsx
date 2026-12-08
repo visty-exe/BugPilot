@@ -6,18 +6,14 @@ import {
   Search,
   Trash2,
   X,
+  ArrowUpDown,
 } from "lucide-react";
-import { useState } from "react";
 
-type Project = {
-  id: string;
-  name: string;
-  description: string;
-  repositoryUrl: string;
-  status: "Active" | "Completed";
-  issues: number;
-  members: number;
-};
+import { useNavigate } from "react-router-dom";
+import { useContext, useState } from "react";
+import { ProjectContext } from "../context/ProjectContext";
+import type { Project } from "../context/ProjectContext";
+
 
 type ProjectForm = {
   name: string;
@@ -34,46 +30,38 @@ const emptyForm: ProjectForm = {
 const Projects = () => {
   const [search, setSearch] = useState("");
 
-  const [projects, setProjects] = useState<Project[]>([
-    {
-      id: "1",
-      name: "BugPilot",
-      description: "AI-powered bug tracking and debugging platform.",
-      repositoryUrl: "",
-      status: "Active",
-      issues: 12,
-      members: 3,
-    },
-    {
-      id: "2",
-      name: "Preply",
-      description: "AI interview and placement preparation platform.",
-      repositoryUrl: "",
-      status: "Active",
-      issues: 8,
-      members: 2,
-    },
-    {
-      id: "3",
-      name: "ChatNow",
-      description: "Real-time messaging application.",
-      repositoryUrl: "https://chatnow.com",
-      status: "Completed",
-      issues: 0,
-      members: 2,
-    },
-  ]);
-
+  // const [projects, setProjects] = useState<Project[]>();
+  const navigate= useNavigate()
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
+  const [statusFilter, setStatusFilter] = useState<
+    "All" | "Active" | "Completed"
+  >("All");
   const [formData, setFormData] = useState<ProjectForm>(emptyForm);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<"newest" | "name-asc" | "name-desc">(
+    "newest",
+  );
+  const context= useContext(ProjectContext)
+  if (!context) {
+  throw new Error("Projects must be used within ProjectProvider");
+}
+
+const { projects, setProjects } = context;
 
   // Open Create Modal
   const openCreateModal = () => {
     setEditingProject(null);
     setFormData(emptyForm);
     setIsModalOpen(true);
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setStatusFilter("All");
+    setSortBy("newest");
   };
 
   // Open Edit Modal
@@ -113,6 +101,7 @@ const Projects = () => {
       status: "Active",
       issues: 0,
       members: 1,
+      createdAt: Date.now(),
     };
 
     setProjects((prev) => [...prev, newProject]);
@@ -153,16 +142,35 @@ const Projects = () => {
   };
 
   // Search Projects
-  const filteredProjects = projects.filter((project) =>
-    project.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const filteredProjects = projects.filter(
+    (project) =>
+      project.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+      (statusFilter === "All" || project.status === statusFilter),
   );
+
+  const sortedProjects = [...filteredProjects].sort((a, b) => {
+    if (sortBy === "name-asc") {
+      return a.name.localeCompare(b.name);
+    }
+    if (sortBy === "name-desc") {
+      return b.name.localeCompare(a.name);
+    }
+
+    if (sortBy === "newest") {
+      return b.createdAt - a.createdAt;
+    }
+
+    return 0;
+  });
 
   return (
     <>
       {/* Header */}
       <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5">
         <div>
-          <h2 className="text-lg font-bold text-bp-navy">Projects</h2>
+          <h1 className="text-lg font-bold text-bp-navy">
+            Projects ({projects.length})
+          </h1>
           <p className="text-sm text-bp-charcoal">
             Manage and track your development projects.
           </p>
@@ -197,19 +205,114 @@ const Projects = () => {
           />
         </div>
 
-        <button
-          type="button"
-          className="ml-3 mt-5 flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-bp-navy transition hover:bg-gray-50"
-        >
-          <ListFilter size={18} className="text-bp-slate" />
-          Filter
-        </button>
+        {/* Filter Dropdown Wrapper */}
+        <div className="relative mt-5">
+          <button
+            onClick={() => {
+              setIsFilterOpen((prev) => !prev);
+              setIsSortOpen(false);
+            }}
+            type="button"
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-bp-navy transition hover:bg-gray-50"
+          >
+            <ListFilter size={18} className="text-bp-slate" />
+            Filter: {statusFilter}
+          </button>
+
+          {isFilterOpen && (
+            <div className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                Filter by status
+              </p>
+
+              {(["All", "Active", "Completed"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(status);
+                    setIsFilterOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-gray-100 ${
+                    statusFilter === status
+                      ? "bg-gray-100 font-semibold text-bp-navy"
+                      : "text-gray-600"
+                  }`}
+                >
+                  {status === "All" ? "All Projects" : status}
+                  {statusFilter === status && (
+                    <span className="text-bp-slate"></span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* SortBy dropdown */}
+        <div className="relative mt-5">
+          <button
+            onClick={() => {
+              setIsSortOpen((prev) => !prev);
+              setIsFilterOpen(false);
+            }}
+            type="button"
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-bp-navy transition hover:bg-gray-50"
+          >
+            <ArrowUpDown size={18} className="text-bp-slate" />
+            Sort By:{" "}
+            {sortBy === "newest"
+              ? "Newest First"
+              : sortBy === "name-asc"
+                ? "Name (A–Z)"
+                : "Name (Z–A)"}
+          </button>
+          {isSortOpen && (
+            <div className="absolute right-0 top-full z-50 mt-2 w-52 bg-white p-2 shadow-lg rounded-lg border border-gray-200">
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                SORT BY
+              </p>
+
+              {(["newest", "name-asc", "name-desc"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    setSortBy(status);
+                    setIsSortOpen(false);
+                  }}
+                  className={` flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-gray-100  ${
+                    sortBy === status
+                      ? "bg-gray-100 font-semibold text-bp-navy"
+                      : "text-gray-600"
+                  }`}
+                >
+                  {status === "newest"
+                    ? "Newest First"
+                    : status === "name-asc"
+                      ? "Name (A–Z)"
+                      : "Name (Z–A)"}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {(search.trim() || statusFilter !== "All" || sortBy !== "newest") && (
+          <button
+            type="button"
+            className="mt-5 flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-bp-navy transition hover:bg-gray-50 "
+            onClick={clearFilters}
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
       {/* Project Cards */}
       <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {filteredProjects.length > 0 ? (
-          filteredProjects.map((project) => (
+        {sortedProjects.length > 0 ? (
+          sortedProjects.map((project) => (
             <div
               key={project.id}
               className="group rounded-xl border border-gray-200 bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:border-bp-slate/50 hover:shadow-md"
@@ -286,15 +389,7 @@ const Projects = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    if (project.repositoryUrl) {
-                      window.open(
-                        project.repositoryUrl,
-                        "_blank",
-                        "noopener,noreferrer",
-                      );
-                    } else {
-                      alert("No repository URL available!");
-                    }
+                      navigate(`/projects/${project.id}`)
                   }}
                   className="text-sm font-medium text-bp-slate transition hover:text-bp-navy"
                 >
@@ -303,7 +398,7 @@ const Projects = () => {
               </div>
             </div>
           ))
-        ) : search.trim() ? (
+        ) : search.trim() || statusFilter !== "All" ? (
           /* No Search Results */
           <div className="flex min-h-75 w-full items-center justify-center text-center md:col-span-2 xl:col-span-3">
             <div>
