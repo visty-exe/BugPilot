@@ -9,11 +9,11 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useLocation, replace } from "react-router-dom";
 import { useContext, useState } from "react";
 import { ProjectContext } from "../context/ProjectContext";
 import type { Project } from "../context/ProjectContext";
-
 
 type ProjectForm = {
   name: string;
@@ -29,9 +29,10 @@ const emptyForm: ProjectForm = {
 
 const Projects = () => {
   const [search, setSearch] = useState("");
+  const location = useLocation();
 
   // const [projects, setProjects] = useState<Project[]>();
-  const navigate= useNavigate()
+  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deleting, setDeleting] = useState<Project | null>(null);
@@ -44,12 +45,12 @@ const Projects = () => {
   const [sortBy, setSortBy] = useState<"newest" | "name-asc" | "name-desc">(
     "newest",
   );
-  const context= useContext(ProjectContext)
+  const context = useContext(ProjectContext);
   if (!context) {
-  throw new Error("Projects must be used within ProjectProvider");
-}
+    throw new Error("Projects must be used within ProjectProvider");
+  }
 
-const { projects, setProjects } = context;
+  const { projects, setProjects } = context;
 
   // Open Create Modal
   const openCreateModal = () => {
@@ -163,6 +164,25 @@ const { projects, setProjects } = context;
     return 0;
   });
 
+  useEffect(() => {
+    const id = location.state?.editProjectId;
+    if (!id) return;
+    const project = projects.find((project) => project.id === id);
+    if (project) {
+      openEditModal(project);
+    }
+    navigate("/projects", { replace: true, state: null });
+  }, [location.state, projects, navigate]);
+
+  useEffect(() => {
+    const id = location.state?.deleteId;
+    if (!id) return;
+    const project = projects.find((project) => project.id === id);
+    if (project) {
+      setDeleting(project);
+    }
+    navigate("/projects", { replace: true, state: null });
+  }, [navigate, projects, location.state]);
   return (
     <>
       {/* Header */}
@@ -389,7 +409,7 @@ const { projects, setProjects } = context;
                 <button
                   type="button"
                   onClick={() => {
-                      navigate(`/projects/${project.id}`)
+                    navigate(`/projects/${project.id}`);
                   }}
                   className="text-sm font-medium text-bp-slate transition hover:text-bp-navy"
                 >
