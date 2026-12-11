@@ -44,47 +44,52 @@ const Issues = () => {
 
         <h2 className="font-bold text-xl text-bp-navy mt-6">All Issues</h2>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex gap-3 items-center ">
-            <div className="relative ">
+        <div className="flex flex-col gap-3">
+          {/* Search and Status */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
               <Search
                 size={18}
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
               />
               <input
-                className=" border border-gray-200 px-9 outline-none py-2 rounded-lg"
                 type="text"
                 name="searchIssues"
-                placeholder="Search Issues"
+                placeholder="Search issues..."
+                className="w-full rounded-lg border border-gray-200 py-2.5 pl-10 pr-4 text-sm text-bp-navy outline-none transition focus:border-bp-slate focus:ring-2 focus:ring-bp-slate/10"
               />
             </div>
+
             <button
               type="button"
-              className="flex gap-2 items-center justify-center border border-gray-200 px-5 py-2 rounded-lg cursor-pointer text-bp-charcoal"
+              className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-bp-charcoal transition hover:bg-gray-50 sm:w-40"
             >
-              <Filter size={15} />
-              Status
-              <ChevronDown className="mt-1" size={15} />
+              <span className="flex items-center gap-2">
+                <Filter size={16} />
+                Status
+              </span>
+              <ChevronDown size={15} />
             </button>
           </div>
 
-          <div className="flex gap-3 items-center ">
-            <div className="relative ">
-              <button
-                className="text-bp-charcoal flex gap-3 items-center justify-between border border-gray-200 px-9 outline-none py-2 rounded-lg cursor-pointer"
-                type="button"
-              >
-                {" "}
-                <Flag size={15} />
-                All Priorities
-                <ChevronDown className="mt-1" size={15} />{" "}
-              </button>
-            </div>
+          {/* Priority and Create Issue */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
-              className="bg-bp-navy transition text-white hover:bg-bp-charcoal flex gap-2 items-center justify-center border border-gray-200 px-5 py-2 rounded-lg cursor-pointer text-bp-charcoal"
+              className="w-full flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-bp-charcoal transition hover:bg-gray-50 "
             >
-              <Plus size={15} />
+              <span className="flex items-center gap-2">
+                <Flag size={16} />
+                All Priorities
+              </span>
+              <ChevronDown size={15} />
+            </button>
+
+            <button
+              type="button"
+              className="flex items-center justify-center gap-2 rounded-lg bg-bp-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-bp-charcoal sm:w-40"
+            >
+              <Plus size={16} />
               Create Issue
             </button>
           </div>
