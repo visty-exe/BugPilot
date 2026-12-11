@@ -38,18 +38,9 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
       status: "Active",
       issues: 12,
       members: 3,
-      createdAt: 3000,
+      createdAt: 1/10/2016,
     },
-    {
-      id: "2",
-      name: "Preply",
-      description: "AI interview and placement preparation platform.",
-      repositoryUrl: "https://github.com/visty-exe/AI_Interview_Prep",
-      status: "Active",
-      issues: 8,
-      members: 2,
-      createdAt: 2000,
-    },
+    
     {
       id: "3",
       name: "ChatNow",
@@ -58,12 +49,13 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
       status: "Completed",
       issues: 0,
       members: 2,
-      createdAt: 1000,
+      createdAt: 1/10/2017,
     },
   ]);
   return (
     <ProjectContext.Provider value={{ projects, setProjects }}>
       {children}
     </ProjectContext.Provider>
-  );
+
+      );
 };

@@ -1,11 +1,15 @@
 import { useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
+  AlertOctagonIcon,
   ArrowLeft,
   ArrowUpRight,
+  Bug,
+  Calendar,
   ExternalLink,
   FolderKanban,
   GitBranch,
+  GitPullRequestCreate,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -75,6 +79,13 @@ const ProjectDetails = () => {
             <p className="mt-2 text-sm leading-6 text-bp-charcoal">
               {project.description}
             </p>
+            <p className="flex gap-1 items-center text-sm text-bp-charcoal mt-3">
+              <Calendar size={18} />
+              <span>
+                Created on:{" "}
+                {new Date(project.createdAt).toDateString()}{" "}
+              </span>
+            </p>
           </div>
         </div>
 
@@ -128,6 +139,36 @@ const ProjectDetails = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-5">
           <p className="text-sm text-gray-500">Members</p>
           <p className="mt-2 font-semibold text-bp-navy">{project.members}</p>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-gray-200 bg-white p-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-bp-navy">Recent Issues</h2>
+          <button
+            type="button"
+            className="text-sm font-medium text-bp-slate transition hover:text-bp-navy cursor-pointer"
+          >
+            View All
+          </button>
+        </div>
+
+        <div className="py-10 text-center">
+          <Bug size={28} className="mx-auto text-bp-slate" />
+          <h3 className="mt-3 font-medium text-bp-navy">
+            No issues reported yet
+          </h3>
+          <p className="mt-1 text-sm text-gray-500">
+            Issues linked to this project will appear here.
+          </p>
+        </div>
+        <div className="flex items-center justify-end">
+          <button className="flex justify-center gap-3 items-center sm:w-full md:w-auto  rounded-lg border border-gray-200 p-2 bg-bp-navy text-white hover:bg-bp-charcoal cursor-pointer transition">
+            <span>
+              <GitPullRequestCreate />
+            </span>
+            Create Issue
+          </button>
         </div>
       </div>
 

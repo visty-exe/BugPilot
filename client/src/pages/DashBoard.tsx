@@ -82,7 +82,7 @@ const Dashboard = () => {
 
         {/* Quick Actions - 1/3 width */}
         <div className="pt-1">
-          <div className="rounded-xl border border-gray-200 bg-white p-5">
+          <div className=" rounded-xl border border-gray-200 bg-white p-5">
             <h2 className="mb-4 text-lg font-bold text-bp-navy">
               Quick Actions
             </h2>
