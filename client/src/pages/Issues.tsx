@@ -1,5 +1,6 @@
 import {
   ArrowDown,
+  Check,
   ChevronDown,
   Filter,
   Flag,
@@ -7,12 +8,35 @@ import {
   Search,
 } from "lucide-react";
 
+import { useState, useContext } from "react";
+import { ProjectContext } from "../context/ProjectContext";
+
 const Issues = () => {
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [isPriorityOpen, setIsPriorityOpen] = useState(false);
+  const [selectedStatus, setSelectedStatus] = useState("All Status");
+  const [selectedPriority, setSelectedPriority] = useState("All Priorities");
+
+  const statusOptions = ["All Status", "Open", "In Progress", "Resolved"];
+  const context = useContext(ProjectContext);
+  if (!context) {
+    throw new Error("Issues must be used within ProjectProvider");
+  }
+
+  const { mockIssues, setMockIssues } = context;
+  const priorityOptions = [
+    "All Priorities",
+    "Critical",
+    "High",
+    "Medium",
+    "Low",
+  ];
+
   return (
     <>
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-xl">Issues</h2>
+          <h2 className="font-bold text-2xl">Issues</h2>
           <p className="rounded-full bg-green-100 text-green-600 px-3 text-sm">
             All Issues
           </p>
@@ -60,30 +84,101 @@ const Issues = () => {
               />
             </div>
 
-            <button
-              type="button"
-              className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-bp-charcoal transition hover:bg-gray-50 sm:w-40"
-            >
-              <span className="flex items-center gap-2">
-                <Filter size={16} />
-                Status
-              </span>
-              <ChevronDown size={15} />
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPriorityOpen(false);
+                  setIsStatusOpen((prev) => !prev);
+                }}
+                className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-bp-charcoal transition hover:bg-gray-50 sm:w-40"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <Filter size={16} />
+                  {selectedStatus}
+                </span>
+
+                <ChevronDown
+                  size={15}
+                  className={`shrink-0 transition-transform ${
+                    isStatusOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {isStatusOpen && (
+                <div className="absolute right-0 top-full z-50  mt-2 w-48 rounded-lg border p-3 border-gray-200 bg-white py-1 shadow-lg">
+                  {statusOptions.map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => {
+                        setSelectedStatus(status);
+                        setIsStatusOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm transition hover:bg-gray-100 ${
+                        selectedStatus === status
+                          ? "bg-gray-100 font-semibold text-bp-navy"
+                          : "text-gray-600"
+                      }`}
+                    >
+                      {status}
+
+                      {selectedStatus === status && (
+                        <Check size={15} className="text-bp-slate" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Priority and Create Issue */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <button
-              type="button"
-              className="w-full flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-bp-charcoal transition hover:bg-gray-50 "
-            >
-              <span className="flex items-center gap-2">
-                <Flag size={16} />
-                All Priorities
-              </span>
-              <ChevronDown size={15} />
-            </button>
+            <div className="relative w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsStatusOpen(false);
+                  setIsPriorityOpen((prev) => !prev);
+                }}
+                className="w-full flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-bp-charcoal transition hover:bg-gray-50 "
+              >
+                <span className="flex items-center gap-2">
+                  <Flag size={16} />
+                  {selectedPriority}
+                </span>
+                <ChevronDown
+                  size={15}
+                  className={`${isPriorityOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              {isPriorityOpen && (
+                <div className="absolute right-0 top-full z-50  mt-2 w-48 rounded-lg border p-3 border-gray-200 bg-white py-1 shadow-lg">
+                  {priorityOptions.map((status) => (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedPriority(status);
+                        setIsPriorityOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-2.5 text-left text-sm transition hover:bg-gray-100   ${
+                        selectedPriority === status
+                          ? "bg-gray-100 font-semibold text-bp-navy"
+                          : "text-gray-600"
+                      }`}
+                    >
+                      {status}
+                      {selectedPriority === status && (
+                        <Check size={15} className="text-bp-slate" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -92,6 +187,66 @@ const Issues = () => {
               <Plus size={16} />
               Create Issue
             </button>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {mockIssues.map((issue) => (
+              <div
+                key={issue.id}
+                className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-bp-slate"
+              >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <h2 className="font-semibold text-bp-navy">
+                      {issue.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-bp-charcoal">
+                      {issue.description}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                        issue.priority === "Critical"
+                          ? "bg-red-100 text-red-700"
+                          : issue.priority === "High"
+                            ? "bg-orange-100 text-orange-700"
+                            : issue.priority === "Medium"
+                              ? "bg-yellow-100 text-yellow-700"
+                              : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {issue.priority}
+                    </span>
+
+                    <span
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                        issue.status === "Open"
+                          ? "bg-blue-100 text-blue-700"
+                          : issue.status === "In Progress"
+                            ? "bg-purple-100 text-purple-700"
+                            : "bg-green-100 text-green-700"
+                      }`}
+                    >
+                      {issue.status}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                    <span>{issue.project}</span>
+                    <span>·</span>
+                    <span>{issue.assignee}</span>
+                  </div>
+
+                  <span className="text-xs text-gray-400">
+                    Created {new Date(issue.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
