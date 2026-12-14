@@ -13,6 +13,7 @@ import { ProjectContext } from "../context/ProjectContext";
 
 const Issues = () => {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
   const [isPriorityOpen, setIsPriorityOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All Status");
@@ -24,7 +25,7 @@ const Issues = () => {
     throw new Error("Issues must be used within ProjectProvider");
   }
 
-  const { mockIssues, setMockIssues } = context;
+  const { projects, mockIssues, setMockIssues } = context;
   const priorityOptions = [
     "All Priorities",
     "Critical",
@@ -32,6 +33,14 @@ const Issues = () => {
     "Medium",
     "Low",
   ];
+
+  const [issueForm, setIssueForm] = useState({
+    title: "",
+    description: "",
+    project: "",
+    priority: "",
+    assignee: "",
+  });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -203,6 +212,7 @@ const Issues = () => {
 
             <button
               type="button"
+              onClick={() => setIsIssueModalOpen((prev) => !prev)}
               className="flex items-center justify-center gap-2 rounded-lg bg-bp-navy px-5 py-2.5 text-sm font-medium text-white transition hover:bg-bp-charcoal sm:w-40"
             >
               <Plus size={16} />
@@ -283,6 +293,169 @@ const Issues = () => {
             )}
           </div>
         </div>
+
+        {isIssueModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-500/50 p-4">
+            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-gray-200 bg-white p-6 shadow-xl">
+              <div className="mb-6">
+                <h2 className="text-lg font-bold text-bp-navy">
+                  Create a new issue
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Report a bug or issue in your project.
+                </p>
+              </div>
+
+              <form className="space-y-4">
+                {/* Issue Title */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="issueTitle"
+                    className="text-sm font-semibold text-bp-navy"
+                  >
+                    Issue Title *
+                  </label>
+
+                  <input
+                    type="text"
+                    value={issueForm.title}
+                    onChange={(e) =>
+                      setIssueForm({ ...issueForm, title: e.target.value })
+                    }
+                    id="issueTitle"
+                    name="issueTitle"
+                    required
+                    placeholder="Enter issue title"
+                    className="h-10 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none transition focus:border-bp-slate"
+                  />
+                </div>
+
+                {/* Description */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="issueDesc"
+                    className="text-sm font-semibold text-bp-navy"
+                  >
+                    Description *
+                  </label>
+
+                  <textarea
+                    id="issueDesc"
+                    value={issueForm.description}
+                    onChange={(e) =>
+                      setIssueForm({
+                        ...issueForm,
+                        description: e.target.value,
+                      })
+                    }
+                    name="issueDesc"
+                    required
+                    placeholder="Describe the issue..."
+                    className="h-24 w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-bp-slate"
+                  />
+                </div>
+
+                {/* Project */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="project"
+                    className="text-sm font-semibold text-bp-navy"
+                  >
+                    Project *
+                  </label>
+
+                  <select
+                    id="project"
+                    name="project"
+                    required
+                    defaultValue=""
+                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm outline-none transition focus:border-bp-slate"
+                  >
+                    <option value="" disabled>
+                      Select a project
+                    </option>
+
+                    {projects.map((project) => (
+                      <option key={project.id} value={project.name}>
+                        {project.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Priority */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="priority"
+                    className="text-sm font-semibold text-bp-navy"
+                  >
+                    Priority *
+                  </label>
+
+                  <select
+                    id="priority"
+                    name="priority"
+                    required
+                    defaultValue=""
+                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm outline-none transition focus:border-bp-slate"
+                  >
+                    <option value="" disabled>
+                      Select priority
+                    </option>
+
+                    {["Critical", "High", "Medium", "Low"].map((priority) => (
+                      <option key={priority} value={priority}>
+                        {priority}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Assignee */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="assignee"
+                    className="text-sm font-semibold text-bp-navy"
+                  >
+                    Assignee
+                  </label>
+
+                  <select
+                    id="assignee"
+                    name="assignee"
+                    defaultValue=""
+                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm outline-none transition focus:border-bp-slate"
+                  >
+                    <option value="">Unassigned</option>
+                    {["Vishal", "Rahul", "Aman"].map((member) => (
+                      <option key={member} value={member}>
+                        {member}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-end gap-3 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsIssueModalOpen(false)}
+                    className="h-10 rounded-lg border border-gray-300 px-5 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="h-10 rounded-lg bg-bp-navy px-5 text-sm font-medium text-white transition hover:bg-bp-charcoal"
+                  >
+                    Create Issue
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
