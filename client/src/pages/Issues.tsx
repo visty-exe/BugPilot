@@ -14,6 +14,7 @@ import { ProjectContext } from "../context/ProjectContext";
 const Issues = () => {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [isPriorityOpen, setIsPriorityOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All Status");
   const [selectedPriority, setSelectedPriority] = useState("All Priorities");
 
@@ -31,6 +32,24 @@ const Issues = () => {
     "Medium",
     "Low",
   ];
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredIssues = mockIssues.filter((issue) => {
+    const matchesSearch =
+      issue.title.toLowerCase().includes(normalizedQuery) ||
+      issue.description.toLowerCase().includes(normalizedQuery) ||
+      issue.project.toLowerCase().includes(normalizedQuery);
+
+    const matchesStatus =
+      issue.status === selectedStatus || selectedStatus === "All Status";
+
+    const matchesPriority =
+      selectedPriority === "All Priorities" ||
+      issue.priority === selectedPriority;
+
+    return matchesSearch && matchesStatus && matchesPriority;
+  });
 
   return (
     <>
@@ -79,6 +98,8 @@ const Issues = () => {
               <input
                 type="text"
                 name="searchIssues"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search issues..."
                 className="w-full rounded-lg border border-gray-200 py-2.5 pl-10 pr-4 text-sm text-bp-navy outline-none transition focus:border-bp-slate focus:ring-2 focus:ring-bp-slate/10"
               />
@@ -190,63 +211,76 @@ const Issues = () => {
           </div>
 
           <div className="mt-5 space-y-3">
-            {mockIssues.map((issue) => (
-              <div
-                key={issue.id}
-                className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-bp-slate"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <h2 className="font-semibold text-bp-navy">
-                      {issue.title}
-                    </h2>
-                    <p className="mt-1 text-sm text-bp-charcoal">
-                      {issue.description}
-                    </p>
+            {filteredIssues.length > 0 ? (
+              filteredIssues.map((issue) => (
+                <div
+                  key={issue.id}
+                  className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-bp-slate"
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <h2 className="font-semibold text-bp-navy">
+                        {issue.title}
+                      </h2>
+                      <p className="mt-1 text-sm text-bp-charcoal">
+                        {issue.description}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                          issue.priority === "Critical"
+                            ? "bg-red-100 text-red-700"
+                            : issue.priority === "High"
+                              ? "bg-orange-100 text-orange-700"
+                              : issue.priority === "Medium"
+                                ? "bg-yellow-100 text-yellow-700"
+                                : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {issue.priority}
+                      </span>
+
+                      <span
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                          issue.status === "Open"
+                            ? "bg-blue-100 text-blue-700"
+                            : issue.status === "In Progress"
+                              ? "bg-purple-100 text-purple-700"
+                              : "bg-green-100 text-green-700"
+                        }`}
+                      >
+                        {issue.status}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                        issue.priority === "Critical"
-                          ? "bg-red-100 text-red-700"
-                          : issue.priority === "High"
-                            ? "bg-orange-100 text-orange-700"
-                            : issue.priority === "Medium"
-                              ? "bg-yellow-100 text-yellow-700"
-                              : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {issue.priority}
-                    </span>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                      <span>{issue.project}</span>
+                      <span>·</span>
+                      <span>{issue.assignee}</span>
+                    </div>
 
-                    <span
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                        issue.status === "Open"
-                          ? "bg-blue-100 text-blue-700"
-                          : issue.status === "In Progress"
-                            ? "bg-purple-100 text-purple-700"
-                            : "bg-green-100 text-green-700"
-                      }`}
-                    >
-                      {issue.status}
+                    <span className="text-xs text-gray-400">
+                      Created {new Date(issue.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
-                    <span>{issue.project}</span>
-                    <span>·</span>
-                    <span>{issue.assignee}</span>
-                  </div>
-
-                  <span className="text-xs text-gray-400">
-                    Created {new Date(issue.createdAt).toLocaleDateString()}
-                  </span>
+              ))
+            ) : (
+              <div className="flex min-h-75 w-full items-center justify-center text-center">
+                <div>
+                  <h2 className="text-lg font-semibold text-bp-charcoal">
+                    No matching issues
+                  </h2>
+                  <p className="mt-2 text-sm text-gray-400">
+                    Try adjusting your search to find what you're looking for.
+                  </p>
                 </div>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </div>
