@@ -1,9 +1,187 @@
-import React from 'react'
+import {
+  GitBranch,
+  GitPullRequestCreate,
+  Plus,
+  Search,
+  Unplug,
+} from "lucide-react";
+import { useState } from "react";
+
+import { FaGithub } from "react-icons/fa";
+import { PiGithubLogoDuotone } from "react-icons/pi";
 
 const Repositories = () => {
-  return (
-    <div>Repositories</div>
-  )
-}
+  const repositories = [
+    {
+      id: "1",
+      name: "BugPilot",
+      owner: "visty-exe",
+      visibility: "Private",
+      branch: "main",
+      language: "TypeScript",
+      connected: true,
+    },
+    {
+      id: "2",
+      name: "Preply",
+      owner: "visty-exe",
+      visibility: "Private",
+      branch: "main",
+      language: "JavaScript",
+      connected: true,
+    },
+    {
+      id: "3",
+      name: "ChatNow",
+      owner: "visty-exe",
+      visibility: "Public",
+      branch: "master",
+      language: "JavaScript",
+      connected: false,
+    },
+  ];
+  const connectedRepositories = repositories.filter(
+    (repo) => repo.connected === true,
+  );
+  const disconnectedRepositories = repositories.filter(
+    (repo) => repo.connected === false,
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const filteredRepositories = repositories.filter((repo) => {
+    const query = searchQuery.toLowerCase().trim();
 
-export default Repositories
+    return (
+      repo.name.toLowerCase().includes(query) ||
+      repo.owner.toLowerCase().includes(query) ||
+      repo.language.toLowerCase().includes(query)
+    );
+  });
+  return (
+    <>
+      <div className="px-4 space-y-6">
+        {/* Header */}
+        <div className="flex justify-between">
+          <div className="">
+            <h2 className="font-bold text-bp-navy text-2xl">Repositories</h2>
+            <p className="text-sm text-bp-slate">
+              Connect and manage your GitHub repositories.
+            </p>
+          </div>
+          <button className="flex items-center justify-center rounded-lg px-3 py-2 bg-bp-navy text-white hover:bg-bp-charcoal cursor-pointer transition gap-2">
+            <Plus size={18} /> Connect Repository
+          </button>
+        </div>
+
+        {/* cards */}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Total Repositories */}
+          <div className="min-w-0 rounded-lg border border-gray-200 p-4 bg-white">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-bp-slate truncate">
+                  Total Repositories
+                </p>
+                <h2 className="mt-1 text-xl font-semibold text-bp-navy">
+                  {repositories.length}
+                </h2>
+              </div>
+              <GitPullRequestCreate
+                size={22}
+                className="shrink-0 text-bp-slate"
+              />
+            </div>
+          </div>
+
+          {/* Connected */}
+          <div className="min-w-0 rounded-lg border border-gray-200 p-4 bg-white">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-bp-slate">Connected</p>
+                <h2 className="mt-1 text-xl font-semibold text-bp-navy">
+                  {connectedRepositories.length}
+                </h2>
+              </div>
+              <GitBranch size={22} className="shrink-0 text-bp-slate" />
+            </div>
+          </div>
+
+          {/* Disconnected */}
+          <div className="min-w-0 rounded-lg border border-gray-200 p-4 bg-white">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-bp-slate">Disconnected</p>
+                <h2 className="mt-1 text-xl font-semibold text-bp-navy">
+                  {disconnectedRepositories.length}
+                </h2>
+              </div>
+              <Unplug size={22} className="shrink-0 text-bp-slate" />
+            </div>
+          </div>
+        </div>
+
+        {/* Repositories */}
+
+        <div className="flex flex-col gap-4">
+          <h2 className="font-bold text-bp-navy text-lg">Your Repositories</h2>
+          <div className="relative">
+            <Search className="absolute text-bp-slate m-3 " size={19} />
+            <input
+              className="border border-gray-200 rounded-lg w-full py-2 px-10 focus:outline-none"
+              type="search"
+              placeholder="search your repositories..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          {filteredRepositories.length > 0 ? (
+            filteredRepositories.map((repo) => (
+              <div
+                className="p-4 rounded-lg border border-gray-200"
+                key={repo.id}
+              >
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-4">
+                    <FaGithub size={27} />
+                    <div>
+                      <h2 className="font-bold">
+                        {repo.owner} / {repo.name}
+                      </h2>
+                      <p className="text-sm text-bp-charcoal">
+                        {repo.visibility} · {repo.language} · {repo.branch}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${
+                      repo.connected
+                        ? "bg-green-200 text-green-700"
+                        : "bg-gray-200 text-gray-600"
+                    }`}
+                  >
+                    {repo.connected ? "Connected" : "Disconnected"}
+                  </span>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="mt-10 flex flex-col items-center justify-center gap-2   bg-white py-12">
+              <PiGithubLogoDuotone size={42} className="text-bp-slate" />
+
+              <h2 className="text-base font-semibold text-bp-navy">
+                No repositories found
+              </h2>
+
+              <p className="text-sm text-bp-slate text-center">
+                We can't find what you're looking for. Please try modifying your
+                search.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Repositories;
