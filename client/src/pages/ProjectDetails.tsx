@@ -25,13 +25,13 @@ const ProjectDetails = () => {
     throw new Error("ProjectDetails must be used within ProjectProvider");
   }
 
-  const { projects ,mockIssues} = context;
+  const { projects, mockIssues } = context;
 
   const project = projects.find((project) => project.id === id);
-  const projectIssues=mockIssues.filter((issue)=>{
-    issue.project===project?.name
-  })
-
+  const projectIssues = mockIssues.filter(
+    (issue) => issue.project === project?.name,
+  );
+  const issueCount = projectIssues.length;
   if (!project) {
     return (
       <div className="flex min-h-75 flex-col items-center justify-center text-center">
@@ -68,7 +68,6 @@ const ProjectDetails = () => {
         <ArrowLeft size={18} />
         Back to Projects
       </button>
-
       {/* Project Header */}
       <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-4">
@@ -85,8 +84,7 @@ const ProjectDetails = () => {
             <p className="flex gap-1 items-center text-sm text-bp-charcoal mt-3">
               <Calendar size={18} />
               <span>
-                Created on:{" "}
-                {new Date(project.createdAt).toDateString()}{" "}
+                Created on: {new Date(project.createdAt).toDateString()}{" "}
               </span>
             </p>
           </div>
@@ -126,7 +124,6 @@ const ProjectDetails = () => {
           </span>
         </div>
       </div>
-
       {/* Project Information */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-gray-200 bg-white p-5">
@@ -136,7 +133,7 @@ const ProjectDetails = () => {
 
         <div className="rounded-xl border border-gray-200 bg-white p-5">
           <p className="text-sm text-gray-500">Issues</p>
-          <p className="mt-2 font-semibold text-bp-navy">{project.issues}</p>
+          <p className="mt-2 font-semibold text-bp-navy">{issueCount}</p>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-5">
@@ -144,37 +141,72 @@ const ProjectDetails = () => {
           <p className="mt-2 font-semibold text-bp-navy">{project.members}</p>
         </div>
       </div>
-
+      {/* Recent Issues */}
       <div className="rounded-xl border border-gray-200 bg-white p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-bp-navy">Recent Issues</h2>
+
           <button
             type="button"
-            className="text-sm font-medium text-bp-slate transition hover:text-bp-navy cursor-pointer"
+            onClick={() => navigate("/issues")}
+            className="cursor-pointer text-sm font-medium text-bp-slate hover:text-bp-navy"
           >
             View All
           </button>
         </div>
 
-        <div className="py-10 text-center">
-          <Bug size={28} className="mx-auto text-bp-slate" />
-          <h3 className="mt-3 font-medium text-bp-navy">
-            No issues reported yet
-          </h3>
-          <p className="mt-1 text-sm text-gray-500">
-            Issues linked to this project will appear here.
-          </p>
-        </div>
-        <div className="flex items-center justify-end">
-          <button className="flex justify-center gap-3 items-center sm:w-full md:w-auto  rounded-lg border border-gray-200 p-2 bg-bp-navy text-white hover:bg-bp-charcoal cursor-pointer transition">
-            <span>
-              <GitPullRequestCreate />
-            </span>
+        {projectIssues.length > 0 ? (
+          <div className="mt-4 space-y-3">
+            {projectIssues.map((issue) => (
+              <div
+                key={issue.id}
+                onClick={() => navigate(`/issues/${issue.id}`)}
+                className="cursor-pointer rounded-lg border border-gray-200 p-4 transition hover:bg-gray-50"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-medium text-gray-900">{issue.title}</h3>
+
+                  <span className="text-xs text-gray-500">{issue.status}</span>
+                </div>
+
+                <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
+                  <span>{issue.priority}</span>
+                  <span>•</span>
+                  <span>{issue.assignee || "Unassigned"}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-10 text-center">
+            <Bug size={28} className="mx-auto text-bp-slate" />
+            <h3 className="mt-3 font-medium text-bp-navy">
+              No issues reported yet
+            </h3>
+            <p className="mt-1 text-sm text-gray-500">
+              Issues linked to this project will appear here.
+            </p>
+          </div>
+        )}
+
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/issues", {
+                state: {
+                  openCreateIssue: true,
+                  projectName: project.name,
+                },
+              })
+            }
+            className="flex items-center gap-2 rounded-lg bg-bp-navy p-2 text-white transition hover:bg-bp-charcoal"
+          >
+            <GitPullRequestCreate size={18} />
             Create Issue
           </button>
         </div>
       </div>
-
       {/* Connected Repository */}
       <div className="rounded-xl border border-gray-200 bg-white p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
