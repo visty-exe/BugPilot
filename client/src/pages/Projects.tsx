@@ -335,7 +335,10 @@ const Projects = () => {
           sortedProjects.map((project) => (
             <div
               key={project.id}
-              className="group rounded-xl border border-gray-200 bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:border-bp-slate/50 hover:shadow-md"
+              onClick={() => {
+                    navigate(`/projects/${project.id}`);
+                  }}
+              className="group rounded-xl border border-gray-200 bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:border-bp-slate/50 hover:shadow-md cursor-pointer"
             >
               {/* Card Header */}
               <div className="flex items-start justify-between gap-3">
@@ -356,7 +359,10 @@ const Projects = () => {
                 <button
                   type="button"
                   title="Delete project"
-                  onClick={() => setDeleting(project)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeleting(project);
+                  }}
                   className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-600"
                 >
                   <Trash2 size={18} />
@@ -377,7 +383,10 @@ const Projects = () => {
 
                 <button
                   type="button"
-                  onClick={() => openEditModal(project)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEditModal(project);
+                  }}
                   title="Edit project"
                   className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-bp-navy"
                 >
@@ -411,7 +420,7 @@ const Projects = () => {
                   onClick={() => {
                     navigate(`/projects/${project.id}`);
                   }}
-                  className="text-sm font-medium text-bp-slate transition hover:text-bp-navy"
+                  className="text-sm font-medium text-bp-slate transition hover:text-bp-navy cursor-pointer"
                 >
                   View Project →
                 </button>

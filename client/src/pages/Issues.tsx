@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 
 import { useState, useContext } from "react";
-import { ProjectContext } from "../context/ProjectContext";
+import { ProjectContext, type Issue } from "../context/ProjectContext";
+import { useNavigate } from "react-router-dom";
 
 const Issues = () => {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
@@ -18,7 +19,7 @@ const Issues = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All Status");
   const [selectedPriority, setSelectedPriority] = useState("All Priorities");
-
+  const navigate = useNavigate();
   const statusOptions = ["All Status", "Open", "In Progress", "Resolved"];
   const context = useContext(ProjectContext);
   if (!context) {
@@ -59,6 +60,43 @@ const Issues = () => {
 
     return matchesSearch && matchesStatus && matchesPriority;
   });
+
+  const handleCreateIssue = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const newIssue = {
+      id: crypto.randomUUID(),
+      title: issueForm.title.trim(),
+      description: issueForm.description.trim(),
+      project: issueForm.project,
+      priority: issueForm.priority as Issue["priority"],
+      status: "Open" as const,
+      assignee: issueForm.assignee,
+      createdAt: Date.now(),
+    };
+    setMockIssues((prev) => [newIssue, ...prev]);
+    setIssueForm({
+      title: "",
+      description: "",
+      project: "",
+      priority: "",
+      assignee: "",
+    });
+    setIsIssueModalOpen(false);
+  };
+
+  const handleStatusChange = (issueId: string, newStatus: Issue["status"]) => {
+    setMockIssues((prev) =>
+      prev.map((issue) => {
+        if (issue.id === issueId) {
+          return {
+            ...issue,
+            status: newStatus,
+          };
+        }
+        return issue;
+      }),
+    );
+  };
 
   return (
     <>
@@ -220,12 +258,14 @@ const Issues = () => {
             </button>
           </div>
 
+          {/* issue */}
           <div className="mt-5 space-y-3">
             {filteredIssues.length > 0 ? (
               filteredIssues.map((issue) => (
                 <div
+                  onClick={() => navigate(`/issues/${issue.id}`)}
                   key={issue.id}
-                  className="rounded-xl border border-gray-200 bg-white p-4 transition hover:border-bp-slate"
+                  className="rounded-xl border border-gray-200 bg-white p-4 cursor-pointer transition hover:border-bp-slate"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
@@ -251,21 +291,31 @@ const Issues = () => {
                       >
                         {issue.priority}
                       </span>
-
-                      <span
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                          issue.status === "Open"
-                            ? "bg-blue-100 text-blue-700"
-                            : issue.status === "In Progress"
-                              ? "bg-purple-100 text-purple-700"
-                              : "bg-green-100 text-green-700"
-                        }`}
-                      >
-                        {issue.status}
-                      </span>
                     </div>
                   </div>
-
+                  <div className="mt-3 ">
+                    <select
+                      onClick={(e) => e.stopPropagation()}
+                      value={issue.status}
+                      onChange={(e) =>
+                        handleStatusChange(
+                          issue.id,
+                          e.target.value as Issue["status"],
+                        )
+                      }
+                      className={`w-full md:w-auto  rounded-md px-3 focus:outline-none py-1 text-xs font-medium border border-gray-200`}
+                    >
+                      {statusOptions.map((status) => (
+                        <option
+                          value={status}
+                          
+                        >
+                         
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
                     <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
                       <span>{issue.project}</span>
@@ -306,7 +356,7 @@ const Issues = () => {
                 </p>
               </div>
 
-              <form className="space-y-4">
+              <form onSubmit={handleCreateIssue} className="space-y-4">
                 {/* Issue Title */}
                 <div className="flex flex-col gap-2">
                   <label
@@ -365,6 +415,10 @@ const Issues = () => {
                   </label>
 
                   <select
+                    value={issueForm.project}
+                    onChange={(e) =>
+                      setIssueForm({ ...issueForm, project: e.target.value })
+                    }
                     id="project"
                     name="project"
                     required
@@ -393,6 +447,10 @@ const Issues = () => {
                   </label>
 
                   <select
+                    value={issueForm.priority}
+                    onChange={(e) =>
+                      setIssueForm({ ...issueForm, priority: e.target.value })
+                    }
                     id="priority"
                     name="priority"
                     required
@@ -421,6 +479,10 @@ const Issues = () => {
                   </label>
 
                   <select
+                    value={issueForm.assignee}
+                    onChange={(e) =>
+                      setIssueForm({ ...issueForm, assignee: e.target.value })
+                    }
                     id="assignee"
                     name="assignee"
                     defaultValue=""

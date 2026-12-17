@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useState,
@@ -27,6 +28,7 @@ export type Issue = {
   assignee: string;
   createdAt: number;
 };
+
 export type ProjectContextType = {
   projects: Project[];
   setProjects: Dispatch<SetStateAction<Project[]>>;
@@ -50,9 +52,8 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
       status: "Active",
       issues: 12,
       members: 3,
-      createdAt: new Date("2016-10-01").getTime()
+      createdAt: new Date("2016-10-01").getTime(),
     },
-
     {
       id: "3",
       name: "ChatNow",
@@ -66,7 +67,7 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
     {
       id: "2",
       name: "Preply",
-      description: "Interview Prepration Platform",
+      description: "Interview Preparation Platform",
       repositoryUrl: "https://github.com/visty-exe/preply",
       status: "Completed",
       issues: 0,
@@ -79,7 +80,8 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
     {
       id: "1",
       title: "Login button not responding",
-      description: "Login button does not respond when clicked.",
+      description:
+        "The login button does not respond when users enter valid credentials and click the login button. The expected behavior is that the application should validate the credentials, authenticate the user, and redirect them to the dashboard. However, nothing happens after clicking the button. No loading indicator or error message is displayed. This issue affects the entire login flow and prevents users from accessing their accounts. The issue appears consistently across multiple attempts and needs investigation.",
       project: "BugPilot",
       priority: "Critical",
       status: "Open",
@@ -89,7 +91,8 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
     {
       id: "2",
       title: "Interview session crashes on refresh",
-      description: "The interview session crashes after refreshing the page.",
+      description:
+        "The interview session crashes after refreshing the page. Users lose their current interview progress and are unable to continue from where they left off. The application should preserve the active session and restore the interview state after a page refresh. This issue needs investigation around session persistence, state restoration, and API synchronization.",
       project: "Preply",
       priority: "High",
       status: "In Progress",
@@ -99,7 +102,8 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
     {
       id: "3",
       title: "Profile image not loading",
-      description: "User profile image fails to load.",
+      description:
+        "The user profile image fails to load on the profile page. Instead of displaying the uploaded image, the application shows a broken image placeholder. This may be related to the image URL, server response, or file storage configuration. The profile should display the correct uploaded image and provide a fallback when the image is unavailable.",
       project: "ChatNow",
       priority: "Medium",
       status: "Resolved",
@@ -109,8 +113,17 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
   ]);
 
   return (
-    <ProjectContext.Provider value={{ mockIssues,projects, setProjects,setMockIssues }}>
+    <ProjectContext.Provider
+      value={{
+        mockIssues,
+        projects,
+        setProjects,
+        setMockIssues,
+      }}
+    >
       {children}
     </ProjectContext.Provider>
   );
 };
+
+export default ProjectProvider;

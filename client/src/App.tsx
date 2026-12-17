@@ -9,6 +9,7 @@ import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import { ProjectProvider } from "./context/ProjectContext";
 import ProjectDetails from "./pages/ProjectDetails";
+import IssueDetails from "./pages/IssueDetails";
 
 const App = () => {
   return (
@@ -24,6 +25,7 @@ const App = () => {
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/projects/:id" element={<ProjectDetails />} />
+            <Route path="/issues/:id" element={<IssueDetails />} />
           </Route>
         </Routes>
       </ProjectProvider>

@@ -25,9 +25,12 @@ const ProjectDetails = () => {
     throw new Error("ProjectDetails must be used within ProjectProvider");
   }
 
-  const { projects } = context;
+  const { projects ,mockIssues} = context;
 
   const project = projects.find((project) => project.id === id);
+  const projectIssues=mockIssues.filter((issue)=>{
+    issue.project===project?.name
+  })
 
   if (!project) {
     return (
