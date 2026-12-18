@@ -374,7 +374,7 @@ const Projects = () => {
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium ${
                     project.status === "Active"
-                      ? "bg-green-50 text-green-700"
+                      ? "bg-bp-navy text-white"
                       : "bg-gray-100 text-gray-600"
                   }`}
                 >

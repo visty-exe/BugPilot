@@ -217,7 +217,7 @@ const ProjectDetails = () => {
           <span
             className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
               project.repositoryUrl
-                ? "bg-green-50 text-green-700"
+                ? "bg-bp-navy text-white"
                 : "bg-gray-100 text-gray-600"
             }`}
           >

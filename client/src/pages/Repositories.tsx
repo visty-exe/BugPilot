@@ -1,9 +1,12 @@
 import {
   GitBranch,
   GitPullRequestCreate,
+  Link,
   PlugZap,
   Plus,
   Search,
+  Unlink,
+  Unlink2,
   Unplug,
 } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
@@ -79,15 +82,10 @@ const Repositories = () => {
       alert("Please enter a valid GitHub repository URL.");
       return;
     }
-   
 
-    const parts = url.replace(/\/+$/, "").split("/");
     const owner = match[1];
-    const name = match[2].replace(/\.git$/,"");
-    if (!owner || !name || name.includes(".")) {
-      alert("Please enter a valid GitHub repository URL.");
-      return;
-    }
+    const name = match[2].replace(/\.git$/, "");
+
     const alreadyExists = repositories.some(
       (repo) =>
         repo.name.toLowerCase() === name.toLowerCase() &&
@@ -116,6 +114,30 @@ const Repositories = () => {
     });
 
     setIsModalOpen(false);
+  };
+  const handleDisconnect = (id: string) => {
+    setRepositories((prev) =>
+      prev.map((repo) => {
+        if (repo.id === id) {
+          return { ...repo, connected: false };
+        }
+        return repo;
+      }),
+    );
+  };
+  const handleReconnect = (id: string) => {
+    setRepositories((prev) =>
+      prev.map((repo) => {
+        if (repo.id === id) {
+          return { ...repo, connected: true };
+        }
+        return repo;
+      }),
+    );
+  };
+
+  const handleDeleteRepository = (id: string) => {
+    setRepositories((prev) => prev.filter((repo) => repo.id !== id));
   };
   return (
     <>
@@ -216,15 +238,36 @@ const Repositories = () => {
                       </p>
                     </div>
                   </div>
-                  <span
-                    className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${
-                      repo.connected
-                        ? "bg-green-200 text-green-700"
-                        : "bg-gray-200 text-gray-600"
-                    }`}
-                  >
-                    {repo.connected ? "Connected" : "Disconnected"}
-                  </span>
+                  <div className="flex gap-2 items-center justify-center">
+                    <span
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium  ${
+                        repo.connected
+                          ? "bg-bp-navy text-white"
+                          : "bg-gray-200 text-gray-600"
+                      }`}
+                    >
+                      {repo.connected ? "Connected" : "Disconnected"}
+                    </span>
+                    {repo.connected ? (
+                      <button
+                        aria-label="Disconnect Repository"
+                        onClick={() => handleDisconnect(repo.id)}
+                        className="bg-gray-200 p-1 rounded-lg text-gray-600 cursor-pointer transition hover:bg-gray-300"
+                        title="Disconnect Repository "
+                      >
+                        <Unlink size={15} />
+                      </button>
+                    ) : (
+                      <button
+                        aria-label="Reconnect Repository"
+                        onClick={() => handleReconnect(repo.id)}
+                        className="bg-bp-navy p-1 rounded-lg text-white cursor-pointer transition hover:opacity-80"
+                        title="Reconnect Repository"
+                      >
+                        <Link size={15} />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))
