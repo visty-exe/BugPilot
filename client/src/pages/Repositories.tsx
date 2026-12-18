@@ -5,6 +5,7 @@ import {
   PlugZap,
   Plus,
   Search,
+  Trash2,
   Unlink,
   Unlink2,
   Unplug,
@@ -60,6 +61,7 @@ const Repositories = () => {
     );
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deletingRepoId, setDeletingRepoId] = useState<string | null>(null);
   const [repoform, setRepoform] = useState({
     url: "",
     branch: "main",
@@ -139,6 +141,7 @@ const Repositories = () => {
   const handleDeleteRepository = (id: string) => {
     setRepositories((prev) => prev.filter((repo) => repo.id !== id));
   };
+  const deleting = repositories.find((repo) => repo.id === deletingRepoId);
   return (
     <>
       <div className="px-4 space-y-6">
@@ -267,6 +270,13 @@ const Repositories = () => {
                         <Link size={15} />
                       </button>
                     )}
+                    <button
+                      onClick={() => setDeletingRepoId(repo.id)}
+                      className="p-1 rounded-lg cursor-pointer transition hover:opacity-80 bg-gray-200 text-gray-600"
+                      title="Delete Repository"
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -365,6 +375,57 @@ const Repositories = () => {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {deleting && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl space-y-6 ">
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-bp-navy text-lg">
+                  {deleting.name}
+                </h2>
+                <p className="text-sm text-bp-charcoal">
+                  Confirmation Required
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-5">
+                <div className="flex gap-2 items-center ">
+                  <Trash2 size={20}/>
+                  <h2 className="font-bold text-bp-navy text-xl">
+                    Delete this Repository?
+                  </h2>
+                </div>
+                <p className="text-sm text-bp-charcoal">
+                  Are you sure you want to delete{" "}
+                  <span className="font-semibold text-bp-navy">
+                    {deleting.name}
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+
+                <div className="flex gap-2 justify-end">
+                  <button
+                    onClick={() => setDeletingRepoId(null)}
+                    type="button"
+                    className="cursor-pointer rounded-lg border border-gray-300 p-2 px-5 text-gray-900 "
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleDeleteRepository(deleting.id);
+                      setDeletingRepoId(null);
+                    }}
+                    type="button"
+                    className="cursor-pointer rounded-lg p-2  transition text-white px-5 bg-bp-navy hover:bg-bp-charcoal"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         )}
