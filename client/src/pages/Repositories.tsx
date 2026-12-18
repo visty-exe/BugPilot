@@ -1,13 +1,13 @@
 import {
   GitBranch,
   GitPullRequestCreate,
+  PlugZap,
   Plus,
   Search,
   Unplug,
 } from "lucide-react";
-import { useState } from "react";
-
-import { FaGithub } from "react-icons/fa";
+import { useState, type ChangeEvent } from "react";
+import {  FaGithub } from "react-icons/fa";
 import { PiGithubLogoDuotone } from "react-icons/pi";
 
 const Repositories = () => {
@@ -56,6 +56,19 @@ const Repositories = () => {
       repo.language.toLowerCase().includes(query)
     );
   });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [repoform, setRepoform] = useState({
+    url: "",
+    branch: "main",
+    visibility: "",
+  });
+
+const handleRepoformChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  setRepoform({
+    ...repoform,
+    [e.target.name]: e.target.value,
+  });
+};
   return (
     <>
       <div className="px-4 space-y-6">
@@ -67,7 +80,10 @@ const Repositories = () => {
               Connect and manage your GitHub repositories.
             </p>
           </div>
-          <button className="flex items-center justify-center rounded-lg px-3 py-2 bg-bp-navy text-white hover:bg-bp-charcoal cursor-pointer transition gap-2">
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center justify-center rounded-lg px-3 py-2 bg-bp-navy text-white hover:bg-bp-charcoal cursor-pointer transition gap-2"
+          >
             <Plus size={18} /> Connect Repository
           </button>
         </div>
@@ -179,6 +195,86 @@ const Repositories = () => {
             </div>
           )}
         </div>
+
+        {isModalOpen && (
+          <div className=" inset-0 fixed bg-black/40 p-4 z-50 flex items-center justify-center">
+            <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
+              {/* Modal Header */}
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-lg font-semibold text-bp-navy">
+                  Connect Repository
+                </h2>
+
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="cursor-pointer text-bp-slate hover:text-bp-navy"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form action="" className="space-y-5">
+                <div className="flex gap-2 flex-col">
+                  <label htmlFor="url" className="font-semibold ">
+                    Enter url
+                  </label>
+                  <input
+                    value={repoform.url}
+                    onChange={(e) => handleRepoformChange(e)}
+                    className="focus:outline-none border border-gray-400 rounded-lg p-2"
+                    type="url"
+                    name="url"
+                    id="url"
+                    placeholder="Enter repository url"
+                  />
+                </div>
+
+                <div className="flex gap-2 flex-col">
+                  <label htmlFor="branch" className="font-semibold ">
+                    Default Branch
+                  </label>
+                  <input
+                    value={repoform.branch}
+                    onChange={(e) => handleRepoformChange(e)}
+                    className="focus:outline-none border border-gray-400 rounded-lg p-2"
+                    type="text"
+                    name="branch"
+                    id="branch"
+                    placeholder="Enter default branch"
+                  />
+                </div>
+
+                <div className="flex gap-2 flex-col">
+                  <label htmlFor="visibility" className="font-semibold ">
+                    Select Visibility
+                  </label>
+                  <select
+                    value={repoform.visibility}
+                    name="visibility"
+                    id="visibility"
+                    
+                    onChange={(e) => handleRepoformChange(e)}
+                    className="cursor-pointer focus:outline-none border border-gray-400 rounded-lg p-2"
+                  >
+                    <option value="" disabled>
+                      Select visibility
+                    </option>
+                    <option value="private">Private</option>
+                    <option value="public">Public</option>
+                  </select>
+
+                  <button
+                    type="submit"
+                    className="flex items-center justify-center gap-3 bg-bp-navy p-3 rounded-lg text-white hover:bg-bp-charcoal cursor-pointer transition mt-5"
+                  >
+                    Connect Repository
+                    <PlugZap />
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
