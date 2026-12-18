@@ -7,11 +7,11 @@ import {
   Unplug,
 } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
-import {  FaGithub } from "react-icons/fa";
+import { FaGithub } from "react-icons/fa";
 import { PiGithubLogoDuotone } from "react-icons/pi";
 
 const Repositories = () => {
-  const repositories = [
+  const [repositories, setRepositories] = useState([
     {
       id: "1",
       name: "BugPilot",
@@ -39,7 +39,7 @@ const Repositories = () => {
       language: "JavaScript",
       connected: false,
     },
-  ];
+  ]);
   const connectedRepositories = repositories.filter(
     (repo) => repo.connected === true,
   );
@@ -63,12 +63,60 @@ const Repositories = () => {
     visibility: "",
   });
 
-const handleRepoformChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-  setRepoform({
-    ...repoform,
-    [e.target.name]: e.target.value,
-  });
-};
+  const handleRepoformChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    setRepoform({
+      ...repoform,
+      [e.target.name]: e.target.value,
+    });
+  };
+  const handleConnectRepository = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const url = repoform.url.trim();
+    const match = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/?$/);
+    if (!match) {
+      alert("Please enter a valid GitHub repository URL.");
+      return;
+    }
+   
+
+    const parts = url.replace(/\/+$/, "").split("/");
+    const owner = match[1];
+    const name = match[2].replace(/\.git$/,"");
+    if (!owner || !name || name.includes(".")) {
+      alert("Please enter a valid GitHub repository URL.");
+      return;
+    }
+    const alreadyExists = repositories.some(
+      (repo) =>
+        repo.name.toLowerCase() === name.toLowerCase() &&
+        repo.owner.toLowerCase() === owner.toLowerCase(),
+    );
+
+    if (alreadyExists) {
+      alert("Repository already exists");
+      return;
+    }
+    const newRepository = {
+      id: crypto.randomUUID(),
+      name,
+      owner,
+      visibility: repoform.visibility,
+      branch: repoform.branch.trim() || "main",
+      language: "Unknown",
+      connected: true,
+    };
+
+    setRepositories((prev) => [newRepository, ...prev]);
+    setRepoform({
+      url: "",
+      branch: "main",
+      visibility: "",
+    });
+
+    setIsModalOpen(false);
+  };
   return (
     <>
       <div className="px-4 space-y-6">
@@ -213,12 +261,13 @@ const handleRepoformChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElemen
                 </button>
               </div>
 
-              <form action="" className="space-y-5">
+              <form onSubmit={handleConnectRepository} className="space-y-5">
                 <div className="flex gap-2 flex-col">
                   <label htmlFor="url" className="font-semibold ">
                     Enter url
                   </label>
                   <input
+                    required
                     value={repoform.url}
                     onChange={(e) => handleRepoformChange(e)}
                     className="focus:outline-none border border-gray-400 rounded-lg p-2"
@@ -234,6 +283,7 @@ const handleRepoformChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElemen
                     Default Branch
                   </label>
                   <input
+                    required
                     value={repoform.branch}
                     onChange={(e) => handleRepoformChange(e)}
                     className="focus:outline-none border border-gray-400 rounded-lg p-2"
@@ -249,10 +299,10 @@ const handleRepoformChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElemen
                     Select Visibility
                   </label>
                   <select
+                    required
                     value={repoform.visibility}
                     name="visibility"
                     id="visibility"
-                    
                     onChange={(e) => handleRepoformChange(e)}
                     className="cursor-pointer focus:outline-none border border-gray-400 rounded-lg p-2"
                   >
