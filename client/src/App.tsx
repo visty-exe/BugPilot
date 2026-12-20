@@ -4,7 +4,7 @@ import Dashboard from "./pages/DashBoard";
 import Projects from "./pages/Projects";
 import Issues from "./pages/Issues";
 import Repositories from "./pages/Repositories";
-import Debugger from "./pages/Debugger";
+import Debugger from "./pages/AIDebugger";
 import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import { ProjectProvider } from "./context/ProjectContext";

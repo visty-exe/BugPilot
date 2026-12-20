@@ -1,4 +1,6 @@
 import {
+  CheckCircle2,
+  CircleAlert,
   GitBranch,
   GitPullRequestCreate,
   Link,
@@ -10,7 +12,7 @@ import {
   Unlink2,
   Unplug,
 } from "lucide-react";
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { FaGithub } from "react-icons/fa";
 import { PiGithubLogoDuotone } from "react-icons/pi";
 
@@ -44,6 +46,23 @@ const Repositories = () => {
       connected: false,
     },
   ]);
+
+  const [toast, setToast] = useState({
+    message: "",
+    type: "success",
+  });
+
+  const showToast = (message: string, type: "success" | "error") => {
+    setToast({ message, type });
+  };
+
+  useEffect(() => {
+    if (!toast.message) return;
+    const timer = setTimeout(() => {
+      setToast({ message: "", type: "success" });
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [toast.message, toast.type]);
   const connectedRepositories = repositories.filter(
     (repo) => repo.connected === true,
   );
@@ -81,7 +100,7 @@ const Repositories = () => {
     const url = repoform.url.trim();
     const match = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/?$/);
     if (!match) {
-      alert("Please enter a valid GitHub repository URL.");
+      showToast("Please enter a valid GitHub repository URL","error");
       return;
     }
 
@@ -95,7 +114,7 @@ const Repositories = () => {
     );
 
     if (alreadyExists) {
-      alert("Repository already exists");
+      showToast("Repository already exists", "error");
       return;
     }
     const newRepository = {
@@ -109,6 +128,7 @@ const Repositories = () => {
     };
 
     setRepositories((prev) => [newRepository, ...prev]);
+    showToast("Repository connected successfully", "success");
     setRepoform({
       url: "",
       branch: "main",
@@ -126,6 +146,7 @@ const Repositories = () => {
         return repo;
       }),
     );
+    showToast("Repository disconnected", "success");
   };
   const handleReconnect = (id: string) => {
     setRepositories((prev) =>
@@ -136,10 +157,12 @@ const Repositories = () => {
         return repo;
       }),
     );
+    showToast("Repository reconnected", "success");
   };
 
   const handleDeleteRepository = (id: string) => {
     setRepositories((prev) => prev.filter((repo) => repo.id !== id));
+    showToast("Repository deleted successfully", "success");
   };
   const deleting = repositories.find((repo) => repo.id === deletingRepoId);
   return (
@@ -393,7 +416,7 @@ const Repositories = () => {
 
               <div className="flex flex-col gap-5">
                 <div className="flex gap-2 items-center ">
-                  <Trash2 size={20}/>
+                  <Trash2 size={20} />
                   <h2 className="font-bold text-bp-navy text-xl">
                     Delete this Repository?
                   </h2>
@@ -427,6 +450,24 @@ const Repositories = () => {
                 </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {toast.message && (
+          <div
+            className={`fixed right-6 top-6 z-100 flex items-center gap-3 rounded-lg boreder px-4 py-3 shadow-lg ${
+              toast.type === "success"
+                ? "border-green-200 bg-white text-green-700"
+                : "border-red-200 bg-white text-red-700"
+            }`}
+          >
+            {toast.type === "success" ? (
+              <CheckCircle2 size={19} />
+            ) : (
+              <CircleAlert size={19} />
+            )}
+
+            <p className="text-sm font-medium">{toast.message}</p>
           </div>
         )}
       </div>
