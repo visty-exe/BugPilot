@@ -1,18 +1,62 @@
-import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { useState, useRef } from "react";
+import { Copy, Sparkles, RotateCcw } from "lucide-react";
 
 const AIDebugger = () => {
   const [code, setCode] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [language, setLanguage] = useState("JavaScript");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(
+    null,
+  );
   const handleAnalyze = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!code.trim() || !errorMessage.trim()) {
+      return;
+    }
     setIsAnalyzing(true);
-    setAnalysisResult("");
+    setAnalysisResult(null);
+    simulateAnalysis();
+  };
+  type AnalysisResult = {
+    summary: string;
+    rootCause: string;
+    problematicCode: string;
+    suggestedFix: string;
+    correctedCode: string;
+  };
+  const simulateAnalysis = () => {
+    setTimeout(() => {
+      setAnalysisResult({
+        summary: `Potential issue detected in your ${language} code.`,
+        rootCause: "The code may not handle unexpected input correctly.",
+        problematicCode: code,
+        suggestedFix: `Review the input validation and error handling in your ${language} code.`,
+        correctedCode: "// Corrected code will appear here.",
+      });
+      setIsAnalyzing(false);
+    }, 2000);
   };
 
+  const handleCopyCode = async () => {
+    if (!analysisResult) return;
+    try {
+      await navigator.clipboard.writeText(analysisResult.correctedCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.log("Failed to copy code:", error);
+    }
+  };
+
+  const handleReset = () => {
+    setCode("");
+    setErrorMessage("");
+    setAnalysisResult(null);
+    setIsAnalyzing(false);
+    setCopied(false);
+  };
   return (
     <div className="space-y-6">
       <div>
@@ -24,7 +68,7 @@ const AIDebugger = () => {
       </div>
 
       <hr className="text-gray-200" />
-      <form onSubmit={handleAnalyze} className="space-y-6"> 
+      <form onSubmit={handleAnalyze} className="space-y-6">
         {/* Language selector */}
         <h2 className="text-lg font-semibold">1. Debugging Configuration</h2>
 
@@ -88,11 +132,19 @@ const AIDebugger = () => {
             placeholder="Describe the error or unexpected behavior..."
           />
         </div>
-
+        <button
+          type="button"
+          onClick={handleReset}
+          className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 p-3 font-semibold text-bp-navy hover:bg-gray-100"
+        >
+          <RotateCcw size={17} />
+          Reset
+        </button>
         {/* Analyze button */}
         <button
+          disabled={isAnalyzing}
           type="submit"
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-bp-navy p-3 font-semibold text-white hover:bg-bp-slate"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-bp-navy p-3 font-semibold text-white hover:bg-bp-slate disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Sparkles size={18} />
           Analyze with AI
@@ -105,9 +157,53 @@ const AIDebugger = () => {
       <h2 className="text-lg font-semibold">4. AI Analysis Results</h2>
 
       <div className="w-full rounded-lg bg-bp-navy p-5 text-white">
-        <p className="text-sm text-gray-300">
-          Your AI analysis will appear here.
-        </p>
+        {analysisResult ? (
+          <div className="space-y-5">
+            <div>
+              <h3 className="mb-2 font-semibold text-white">Error Summary</h3>
+              <p className="text-sm text-gray-300">{analysisResult.summary}</p>
+            </div>
+
+            <div>
+              <h3 className="mb-2 font-semibold text-white">Root Cause</h3>
+              <p className="text-sm text-gray-300">
+                {analysisResult.rootCause}
+              </p>
+            </div>
+            <div>
+              <h3 className="mb-2 font-semibold text-white">
+                Problematic Code
+              </h3>
+              <pre className="overflow-x-auto rounded-lg bg-[#17232d] p-4 text-sm text-red-300">
+                <code>{analysisResult.problematicCode}</code>
+              </pre>
+            </div>
+            <div>
+              <h3 className="mb-2 font-semibold text-white">Suggested Fix</h3>
+              <p className="text-sm text-gray-300">
+                {analysisResult.suggestedFix}
+              </p>
+            </div>
+            <div>
+              <h3 className="mb-2 font-semibold text-white">Corrected Code</h3>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="cursor-pointer mb-2 flex items-center gap-2 rounded-md border border-gray-600 px-3 py-1.5 text-xs text-gray-300 hover:bg-bp-plum"
+              >
+                <Copy size={14} />
+                {copied ? "Copied!" : "Copy Code"}
+              </button>
+              <pre className="overflow-x-auto rounded-lg bg-[#17232d] p-4 text-sm text-green-300">
+                <code>{analysisResult.correctedCode}</code>
+              </pre>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-gray-400">
+            Your AI analysis will appear here.
+          </p>
+        )}
       </div>
     </div>
   );
