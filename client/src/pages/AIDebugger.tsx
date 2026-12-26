@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Copy, Sparkles, RotateCcw } from "lucide-react";
+import { Copy, Sparkles, RotateCcw, LoaderCircle } from "lucide-react";
 
 const AIDebugger = () => {
   const [code, setCode] = useState("");
@@ -10,9 +10,14 @@ const AIDebugger = () => {
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(
     null,
   );
+  const MAX_CODE_LENGTH = 10000;
+  const analysisTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleAnalyze = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!code.trim() || !errorMessage.trim()) {
+      return;
+    }
+    if (code.length > MAX_CODE_LENGTH) {
       return;
     }
     setIsAnalyzing(true);
@@ -27,7 +32,7 @@ const AIDebugger = () => {
     correctedCode: string;
   };
   const simulateAnalysis = () => {
-    setTimeout(() => {
+    analysisTimer.current = setTimeout(() => {
       setAnalysisResult({
         summary: `Potential issue detected in your ${language} code.`,
         rootCause: "The code may not handle unexpected input correctly.",
@@ -36,6 +41,7 @@ const AIDebugger = () => {
         correctedCode: "// Corrected code will appear here.",
       });
       setIsAnalyzing(false);
+      analysisTimer.current = null;
     }, 2000);
   };
 
@@ -51,6 +57,10 @@ const AIDebugger = () => {
   };
 
   const handleReset = () => {
+    if (analysisTimer.current) {
+      clearTimeout(analysisTimer.current);
+      analysisTimer.current = null;
+    }
     setCode("");
     setErrorMessage("");
     setAnalysisResult(null);
@@ -106,11 +116,15 @@ const AIDebugger = () => {
             required
             name="code"
             id="code"
+            maxLength={MAX_CODE_LENGTH}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             className="min-h-[250px] w-full resize-y rounded-lg bg-[#17232d] p-3 font-mono text-sm text-green-300 outline-none focus:ring-1 focus:ring-bp-slate"
             placeholder="Paste your code here..."
           />
+        </div>
+        <div className="mt-2 flex justify-end text-xs text-gray-400">
+          {code.length.toLocaleString()}/{MAX_CODE_LENGTH.toLocaleString()}
         </div>
 
         {/* Error description */}
@@ -132,6 +146,7 @@ const AIDebugger = () => {
             placeholder="Describe the error or unexpected behavior..."
           />
         </div>
+
         <button
           type="button"
           onClick={handleReset}
@@ -146,8 +161,17 @@ const AIDebugger = () => {
           type="submit"
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-bp-navy p-3 font-semibold text-white hover:bg-bp-slate disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <Sparkles size={18} />
-          Analyze with AI
+          {isAnalyzing ? (
+            <>
+              <LoaderCircle size={17} className="animate-spin" />
+              Analyzing...
+            </>
+          ) : (
+            <>
+              <Sparkles size={17} />
+              Analyze with AI
+            </>
+          )}
         </button>
       </form>
 
@@ -157,7 +181,12 @@ const AIDebugger = () => {
       <h2 className="text-lg font-semibold">4. AI Analysis Results</h2>
 
       <div className="w-full rounded-lg bg-bp-navy p-5 text-white">
-        {analysisResult ? (
+        {isAnalyzing ? (
+          <div className="flex items-center gap-3 text-sm text-gray-400">
+            <LoaderCircle size={18} className="animate-spin" />
+            AI is analyzing your code. Please wait...
+          </div>
+        ) : analysisResult ? (
           <div className="space-y-5">
             <div>
               <h3 className="mb-2 font-semibold text-white">Error Summary</h3>
