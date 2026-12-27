@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useState,
@@ -76,39 +75,277 @@ export const ProjectProvider = ({ children }: ProjectProviderProps) => {
     },
   ]);
 
+  const getMockDate = (monthsAgo: number, day: number) => {
+    const now = new Date();
+
+    return new Date(
+      now.getFullYear(),
+      now.getMonth() - monthsAgo,
+      day,
+    ).getTime();
+  };
+
   const [mockIssues, setMockIssues] = useState<Issue[]>([
     {
       id: "1",
       title: "Login button not responding",
       description:
-        "The login button does not respond when users enter valid credentials and click the login button. The expected behavior is that the application should validate the credentials, authenticate the user, and redirect them to the dashboard. However, nothing happens after clicking the button. No loading indicator or error message is displayed. This issue affects the entire login flow and prevents users from accessing their accounts. The issue appears consistently across multiple attempts and needs investigation.",
+        "Login button does not respond after entering valid credentials.",
       project: "BugPilot",
       priority: "Critical",
       status: "Open",
       assignee: "Vishal",
-      createdAt: Date.now(),
+      createdAt: getMockDate(0, 12),
     },
     {
       id: "2",
       title: "Interview session crashes on refresh",
       description:
-        "The interview session crashes after refreshing the page. Users lose their current interview progress and are unable to continue from where they left off. The application should preserve the active session and restore the interview state after a page refresh. This issue needs investigation around session persistence, state restoration, and API synchronization.",
+        "Refreshing the page causes the active interview session to crash.",
       project: "Preply",
       priority: "High",
       status: "In Progress",
       assignee: "Rahul",
-      createdAt: Date.now() - 86400000,
+      createdAt: getMockDate(0, 8),
     },
     {
       id: "3",
       title: "Profile image not loading",
       description:
-        "The user profile image fails to load on the profile page. Instead of displaying the uploaded image, the application shows a broken image placeholder. This may be related to the image URL, server response, or file storage configuration. The profile should display the correct uploaded image and provide a fallback when the image is unavailable.",
+        "Uploaded profile images display a broken image placeholder.",
       project: "ChatNow",
       priority: "Medium",
       status: "Resolved",
       assignee: "Aman",
-      createdAt: Date.now() - 172800000,
+      createdAt: getMockDate(0, 4),
+    },
+    {
+      id: "4",
+      title: "AI debugger response timeout",
+      description:
+        "Analysis requests occasionally exceed the expected response time.",
+      project: "BugPilot",
+      priority: "High",
+      status: "Open",
+      assignee: "Vishal",
+      createdAt: getMockDate(0, 2),
+    },
+    {
+      id: "5",
+      title: "Socket connection drops unexpectedly",
+      description:
+        "Users disconnect from active conversations without receiving an error.",
+      project: "ChatNow",
+      priority: "Critical",
+      status: "Resolved",
+      assignee: "Rahul",
+      createdAt: getMockDate(1, 24),
+    },
+    {
+      id: "6",
+      title: "Incorrect interview score calculation",
+      description:
+        "Final interview scores do not match the individual question scores.",
+      project: "Preply",
+      priority: "High",
+      status: "Resolved",
+      assignee: "Aman",
+      createdAt: getMockDate(1, 18),
+    },
+    {
+      id: "7",
+      title: "Dashboard statistics not updating",
+      description:
+        "Dashboard metrics remain unchanged after modifying an issue.",
+      project: "BugPilot",
+      priority: "Medium",
+      status: "In Progress",
+      assignee: "Vishal",
+      createdAt: getMockDate(1, 12),
+    },
+    {
+      id: "8",
+      title: "Missing empty state illustration",
+      description:
+        "The repository page displays blank space when no repositories exist.",
+      project: "BugPilot",
+      priority: "Low",
+      status: "Open",
+      assignee: "Aman",
+      createdAt: getMockDate(1, 5),
+    },
+    {
+      id: "9",
+      title: "Duplicate chat messages",
+      description:
+        "Some messages appear twice after reconnecting to the server.",
+      project: "ChatNow",
+      priority: "High",
+      status: "Resolved",
+      assignee: "Rahul",
+      createdAt: getMockDate(2, 26),
+    },
+    {
+      id: "10",
+      title: "OTP verification failure",
+      description:
+        "Valid OTP codes are occasionally rejected during registration.",
+      project: "ChatNow",
+      priority: "Critical",
+      status: "Resolved",
+      assignee: "Vishal",
+      createdAt: getMockDate(2, 21),
+    },
+    {
+      id: "11",
+      title: "Incorrect issue priority badge color",
+      description: "Medium priority issues display the incorrect badge color.",
+      project: "BugPilot",
+      priority: "Low",
+      status: "Resolved",
+      assignee: "Aman",
+      createdAt: getMockDate(2, 17),
+    },
+    {
+      id: "12",
+      title: "Interview timer continues after completion",
+      description:
+        "The interview timer remains active after submitting the final answer.",
+      project: "Preply",
+      priority: "Medium",
+      status: "In Progress",
+      assignee: "Rahul",
+      createdAt: getMockDate(2, 10),
+    },
+    {
+      id: "13",
+      title: "Unauthorized project access",
+      description:
+        "Users can access projects without appropriate workspace permissions.",
+      project: "BugPilot",
+      priority: "Critical",
+      status: "Resolved",
+      assignee: "Vishal",
+      createdAt: getMockDate(2, 3),
+    },
+    {
+      id: "14",
+      title: "Chat history fails to load",
+      description: "Previous conversations remain stuck on the loading screen.",
+      project: "ChatNow",
+      priority: "High",
+      status: "Resolved",
+      assignee: "Rahul",
+      createdAt: getMockDate(3, 25),
+    },
+    {
+      id: "15",
+      title: "AI feedback formatting issue",
+      description:
+        "Interview feedback contains inconsistent spacing and formatting.",
+      project: "Preply",
+      priority: "Low",
+      status: "Open",
+      assignee: "Aman",
+      createdAt: getMockDate(3, 19),
+    },
+    {
+      id: "16",
+      title: "Repository URL validation failure",
+      description:
+        "Valid GitHub repository URLs are rejected by the connection form.",
+      project: "BugPilot",
+      priority: "Medium",
+      status: "Resolved",
+      assignee: "Vishal",
+      createdAt: getMockDate(3, 13),
+    },
+    {
+      id: "17",
+      title: "Message timestamp inconsistency",
+      description:
+        "Chat timestamps display incorrect local time for some users.",
+      project: "ChatNow",
+      priority: "Medium",
+      status: "Resolved",
+      assignee: "Aman",
+      createdAt: getMockDate(3, 6),
+    },
+    {
+      id: "18",
+      title: "Issue editing modal closes unexpectedly",
+      description:
+        "The editing modal closes before changes are successfully saved.",
+      project: "BugPilot",
+      priority: "High",
+      status: "Resolved",
+      assignee: "Rahul",
+      createdAt: getMockDate(4, 27),
+    },
+    {
+      id: "19",
+      title: "Interview question generation failure",
+      description:
+        "Question generation occasionally returns an empty response.",
+      project: "Preply",
+      priority: "Critical",
+      status: "Resolved",
+      assignee: "Vishal",
+      createdAt: getMockDate(4, 20),
+    },
+    {
+      id: "20",
+      title: "Search results not filtering correctly",
+      description:
+        "Issue search returns unrelated results for exact title matches.",
+      project: "BugPilot",
+      priority: "Medium",
+      status: "Resolved",
+      assignee: "Aman",
+      createdAt: getMockDate(4, 11),
+    },
+    {
+      id: "21",
+      title: "Notification badge remains visible",
+      description:
+        "Unread notification badge remains visible after opening messages.",
+      project: "ChatNow",
+      priority: "Low",
+      status: "Resolved",
+      assignee: "Rahul",
+      createdAt: getMockDate(5, 23),
+    },
+    {
+      id: "22",
+      title: "Interview history page loading slowly",
+      description:
+        "The history page takes longer than expected to display past sessions.",
+      project: "Preply",
+      priority: "Medium",
+      status: "Resolved",
+      assignee: "Aman",
+      createdAt: getMockDate(5, 16),
+    },
+    {
+      id: "23",
+      title: "Workspace navigation broken",
+      description:
+        "Sidebar navigation does not update the active route correctly.",
+      project: "BugPilot",
+      priority: "High",
+      status: "Resolved",
+      assignee: "Vishal",
+      createdAt: getMockDate(5, 9),
+    },
+    {
+      id: "24",
+      title: "Dark mode preference not persisted",
+      description: "Theme preferences reset after restarting the application.",
+      project: "ChatNow",
+      priority: "Low",
+      status: "Resolved",
+      assignee: "Rahul",
+      createdAt: getMockDate(5, 3),
     },
   ]);
 

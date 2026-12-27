@@ -7,15 +7,53 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
+  PieChart,
+  Pie,
 } from "recharts";
-
+import { useContext } from "react";
+import { ProjectContext } from "../context/ProjectContext";
 const Analytics = () => {
-  const issueData = [
-    { month: "Jan", reported: 12, resolved: 7 },
-    { month: "Feb", reported: 18, resolved: 12 },
-    { month: "Mar", reported: 14, resolved: 11 },
-    { month: "Apr", reported: 22, resolved: 17 },
+  const { mockIssues } = useContext(ProjectContext);
+
+  const monthIndex = new Date(mockIssues[0].createdAt).getMonth();
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
   ];
+  // console.log(months[monthIndex]);
+  const monthlyCounts = new Array(12).fill(0);
+  const resolvedCounts = new Array(12).fill(0);
+  mockIssues.forEach((issue) => {
+    const monthIndex = new Date(issue.createdAt).getMonth();
+
+    monthlyCounts[monthIndex]++;
+
+    if (issue.status === "Resolved") {
+      resolvedCounts[monthIndex]++;
+    }
+  });
+  const chartData = months.map((month, index) => ({
+    month: month,
+    reported: monthlyCounts[index],
+    resolved: resolvedCounts[index],
+  }));
+
+  const priorities = ["Critical", "High", "Medium", "Low"];
+  const priorityData = priorities.map((priority) => ({
+    name: priority,
+    value: mockIssues.filter((issue) => issue.priority === priority).length,
+  }));
+
   return (
     <div className="p-3 space-y-6">
       <div>
@@ -93,9 +131,9 @@ const Analytics = () => {
             </span>
           </div>
 
-          <p className="text-sm text-bp-slate">Chart will appear here.</p>
+          {/* <p className="text-sm text-bp-slate">Chart will appear here.</p> */}
           <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={issueData}>
+            <LineChart data={chartData}>
               <XAxis
                 dataKey="month"
                 axisLine={false}
@@ -107,14 +145,30 @@ const Analytics = () => {
                 tickLine={false}
                 tick={{ fontSize: 12, fill: "#5D737E" }}
               />
-              <Tooltip />
-              <Legend />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: "8px",
+                  border: "1px solid #E5E7EB",
+                  fontSize: "12px",
+                  backgroundColor: "#FCFCFC",
+                }}
+              />
+              <Legend
+                iconType="circle"
+                iconSize={8}
+                wrapperStyle={{
+                  fontSize: "12px",
+                  paddingTop: "16px",
+                }}
+              />
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
                 stroke="#E5E7EB"
               />
               <Line
+                name="Reported"
+                activeDot={{ r: 6 }}
                 dot={{ r: 4 }}
                 type="monotone"
                 dataKey="reported"
@@ -122,7 +176,9 @@ const Analytics = () => {
                 strokeWidth={2}
               />
               <Line
+                name="Resolved"
                 dot={{ r: 4 }}
+                activeDot={{ r: 6 }}
                 type="monotone"
                 dataKey="resolved"
                 stroke="#02111B"
@@ -131,6 +187,20 @@ const Analytics = () => {
             </LineChart>
           </ResponsiveContainer>
         </div>
+      </div>
+
+      <div className="bg-bp-white rounded-xl p-5 space-y-5">
+        <div>
+          <h2 className="font-semibold text-bp-navy">
+            Issue Priority Distribution
+          </h2>
+
+          <p className="text-sm text-bp-slate">
+            Breakdown of issues by priority
+          </p>
+        </div>
+
+        <div className="h-[300px]">{/* PieChart will go here */}</div>
       </div>
     </div>
   );
