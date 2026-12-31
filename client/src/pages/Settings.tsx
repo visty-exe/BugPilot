@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeOff, GitBranch } from "lucide-react";
+import { Bot, Eye, EyeOff, GitBranch } from "lucide-react";
 
 const settingsTabs = [
   { id: "profile", label: "Profile" },
@@ -157,10 +157,33 @@ const Settings = () => {
     return localStorage.getItem("bugpilot-github-connected") === "true";
   });
   const handleGithubConnection = () => {
-    const newStatus= !isGithubConnected
+    const newStatus = !isGithubConnected;
     setIsGithubConnected(newStatus);
-    localStorage.setItem("bugpilot-github-connected",String(newStatus))
+    localStorage.setItem("bugpilot-github-connected", String(newStatus));
   };
+
+  const [groqApiKey, setGroqApiKey] = useState("");
+  const [isGroqConnected, setIsGroqConnected] = useState(false);
+  const [groqError, setGroqError] = useState("");
+
+  const handleGroqApi = () => {
+    if (isGroqConnected) {
+      setIsGroqConnected(false);
+      return;
+    }
+
+    if (!groqApiKey.trim()) {
+      setGroqError("No API key connected");
+      return;
+    }
+    if (!groqApiKey.trim().startsWith("gsk_")) {
+      setGroqError("Invalid API key");
+      return;
+    }
+    setGroqError("");
+    setIsGroqConnected(true);
+  };
+
   return (
     <div className="p-3 space-y-6">
       {/* Header */}
@@ -1120,6 +1143,49 @@ const Settings = () => {
                     }`}
                   >
                     {isGithubConnected ? "Disconnect" : "Connect"}
+                  </button>
+                </div>
+              </div>
+
+              {/* OpenRouter integration */}
+              <div className="space-y-6 rounded-lg border border-gray-200 p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-center gap-4">
+                    <Bot size={28} className="text-bp-navy" />
+                    <div>
+                      <h2 className="font-semibold text-bp-navy">Groq</h2>
+                      <p className="text-sm text-bp-slate">
+                        Connect AI models for intelligent debugging.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="flex items-center justify-center tracking-tighter text-sm text-white rounded-full px-2 bg-bp-navy font-semibold py-0.5">
+                    {isGroqConnected ? "Connected" : "Not Connected"}
+                  </span>
+                </div>
+                <hr className="border-gray-300" />
+                <p className=" text-bp-slate">API Key</p>
+
+                <div className="flex flex-col gap-2 ">
+                  <input
+                    value={groqApiKey}
+                    onChange={(e) => setGroqApiKey(e.target.value)}
+                    type="password"
+                    placeholder="Enter Groq Api key"
+                    className="focus:outline-none border border-gray-200 rounded-xl p-2 w-full md:w-[50%]"
+                  />
+                  <p className="text-xs text-bp-slate px-2">
+                    Your API key will be used to connect AI services.
+                  </p>
+                </div>
+
+                <div className="flex justify-end items-center">
+                  <button
+                    onClick={handleGroqApi}
+                    type="button"
+                    className="relative right-0 bg-bp-navy px-3 py-2 text-white rounded-lg transition hover:opacity-90 cursor-pointer"
+                  >
+                    {isGroqConnected ? "Disconnect" : "Connect"}
                   </button>
                 </div>
               </div>
