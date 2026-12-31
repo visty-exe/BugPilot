@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, GitBranch } from "lucide-react";
 
 const settingsTabs = [
   { id: "profile", label: "Profile" },
@@ -128,15 +128,39 @@ const Settings = () => {
     setIsPreferencesSaved(true);
   };
   // Notification
-  const [notifications, setNotifications] = useState({
-    issueAssigned: true,
-    issueUpdated: true,
-    projectUpdates: true,
-    weeklyDigest: false,
-    emailNotifications: false,
-    aiAnalysis: true,
+  const [notifications, setNotifications] = useState(() => {
+    const savedNotifications = localStorage.getItem("bugpilot-notifications");
+
+    return savedNotifications
+      ? JSON.parse(savedNotifications)
+      : {
+          issueAssigned: true,
+          issueUpdated: true,
+          projectUpdates: true,
+          weeklyDigest: false,
+          emailNotifications: false,
+          aiAnalysis: true,
+        };
   });
-  
+
+  const [isNotificationsSaved, setIsNotificationsSaved] = useState(false);
+  const handleSaveNotifications = () => {
+    localStorage.setItem(
+      "bugpilot-notifications",
+      JSON.stringify(notifications),
+    );
+
+    setIsNotificationsSaved(true);
+  };
+  // Integration Page
+  const [isGithubConnected, setIsGithubConnected] = useState(() => {
+    return localStorage.getItem("bugpilot-github-connected") === "true";
+  });
+  const handleGithubConnection = () => {
+    const newStatus= !isGithubConnected
+    setIsGithubConnected(newStatus);
+    localStorage.setItem("bugpilot-github-connected",String(newStatus))
+  };
   return (
     <div className="p-3 space-y-6">
       {/* Header */}
@@ -748,10 +772,359 @@ const Settings = () => {
           )}
 
           {/* Notification Settings */}
-          {activeTabs === "notifications" && <div>Notification Settings</div>}
+          {activeTabs === "notifications" && (
+            <div className="space-y-6">
+              {/* Section Header */}
+              <div className="space-y-1">
+                <h2 className="text-lg font-semibold text-bp-navy">
+                  Notifications
+                </h2>
+
+                <p className="text-sm tracking-tight text-bp-slate">
+                  Manage how and when BugPilot notifies you.
+                </p>
+              </div>
+
+              <hr className="text-gray-200" />
+
+              {/* Activity Notifications */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-bp-navy">
+                    Activity Notifications
+                  </h3>
+
+                  <p className="text-sm text-bp-slate">
+                    Choose which activities you want to be notified about.
+                  </p>
+                </div>
+
+                {/* Issue Assigned */}
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-bp-navy">
+                      Issue Assigned
+                    </p>
+                    <p className="text-xs text-bp-slate">
+                      Get notified when an issue is assigned to you.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Issue assigned notifications"
+                    aria-checked={notifications.issueAssigned}
+                    onClick={() => {
+                      setIsNotificationsSaved(false);
+                      setNotifications({
+                        ...notifications,
+                        issueAssigned: !notifications.issueAssigned,
+                      });
+                    }}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      notifications.issueAssigned ? "bg-bp-navy" : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        notifications.issueAssigned
+                          ? "translate-x-5"
+                          : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Issue Updated */}
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-bp-navy">
+                      Issue Updated
+                    </p>
+                    <p className="text-xs text-bp-slate">
+                      Get notified when an issue is updated.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Issue updated notifications"
+                    aria-checked={notifications.issueUpdated}
+                    onClick={() => {
+                      setIsNotificationsSaved(false);
+                      setNotifications({
+                        ...notifications,
+                        issueUpdated: !notifications.issueUpdated,
+                      });
+                    }}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      notifications.issueUpdated ? "bg-bp-navy" : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        notifications.issueUpdated
+                          ? "translate-x-5"
+                          : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Project Updates */}
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-bp-navy">
+                      Project Updates
+                    </p>
+                    <p className="text-xs text-bp-slate">
+                      Get notified about changes in your projects.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Project update notifications"
+                    aria-checked={notifications.projectUpdates}
+                    onClick={() => {
+                      setIsNotificationsSaved(false);
+                      setNotifications({
+                        ...notifications,
+                        projectUpdates: !notifications.projectUpdates,
+                      });
+                    }}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      notifications.projectUpdates
+                        ? "bg-bp-navy"
+                        : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        notifications.projectUpdates
+                          ? "translate-x-5"
+                          : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <hr className="text-gray-200" />
+
+              {/* Email Notifications */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-bp-navy">
+                    Email Notifications
+                  </h3>
+
+                  <p className="text-sm text-bp-slate">
+                    Control which notifications you receive through email.
+                  </p>
+                </div>
+
+                {/* Email Alerts */}
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-bp-navy">
+                      Email Alerts
+                    </p>
+                    <p className="text-xs text-bp-slate">
+                      Receive important BugPilot updates through email.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Email notifications"
+                    aria-checked={notifications.emailNotifications}
+                    onClick={() => {
+                      setIsNotificationsSaved(false);
+                      setNotifications({
+                        ...notifications,
+                        emailNotifications: !notifications.emailNotifications,
+                      });
+                    }}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      notifications.emailNotifications
+                        ? "bg-bp-navy"
+                        : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        notifications.emailNotifications
+                          ? "translate-x-5"
+                          : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Weekly Digest */}
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-bp-navy">
+                      Weekly Digest
+                    </p>
+                    <p className="text-xs text-bp-slate">
+                      Receive a weekly summary of your project activity.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="Weekly digest"
+                    aria-checked={notifications.weeklyDigest}
+                    onClick={() => {
+                      setIsNotificationsSaved(false);
+                      setNotifications({
+                        ...notifications,
+                        weeklyDigest: !notifications.weeklyDigest,
+                      });
+                    }}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      notifications.weeklyDigest ? "bg-bp-navy" : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        notifications.weeklyDigest
+                          ? "translate-x-5"
+                          : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <hr className="text-gray-200" />
+
+              {/* AI Notifications */}
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-bp-navy">
+                    AI Notifications
+                  </h3>
+
+                  <p className="text-sm text-bp-slate">
+                    Manage notifications related to AI-powered features.
+                  </p>
+                </div>
+
+                {/* AI Analysis */}
+                <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-bp-navy">
+                      AI Analysis
+                    </p>
+                    <p className="text-xs text-bp-slate">
+                      Get notified when an AI analysis is completed.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label="AI analysis notifications"
+                    aria-checked={notifications.aiAnalysis}
+                    onClick={() => {
+                      setIsNotificationsSaved(false);
+                      setNotifications({
+                        ...notifications,
+                        aiAnalysis: !notifications.aiAnalysis,
+                      });
+                    }}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      notifications.aiAnalysis ? "bg-bp-navy" : "bg-gray-200"
+                    }`}
+                  >
+                    <span
+                      className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white transition-transform ${
+                        notifications.aiAnalysis
+                          ? "translate-x-5"
+                          : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              <hr className="text-gray-200" />
+
+              {/* Save Notifications */}
+              <div className="flex items-center justify-end gap-4">
+                {isNotificationsSaved && (
+                  <p className="text-sm text-bp-slate">
+                    Notifications saved successfully.
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleSaveNotifications}
+                  className="cursor-pointer rounded-lg bg-bp-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
+                >
+                  Save Notifications
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Integration Settings */}
-          {activeTabs === "integrations" && <div>Integration Settings</div>}
+          {activeTabs === "integrations" && (
+            <div className="space-y-6">
+              {/* Header */}
+              <div>
+                <h2 className="text-xl font-semibold text-bp-navy">
+                  Integrations
+                </h2>
+                <p className="mt-1 text-sm text-bp-slate">
+                  Connect external services to your BugPilot workspace.
+                </p>
+              </div>
+
+              {/* GitHub Integration */}
+              <div className="rounded-xl border border-gray-200 p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <GitBranch size={28} className="text-bp-navy" />
+
+                    <div>
+                      <h3 className="font-semibold text-bp-navy">GitHub</h3>
+                      <p className="text-sm text-bp-slate">
+                        Connect your GitHub account to manage repositories.
+                      </p>
+                      <p
+                        className={`mt-1 text-xs ${
+                          isGithubConnected ? "text-green-600" : "text-bp-slate"
+                        }`}
+                      >
+                        {isGithubConnected ? "Connected" : "Not connected"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleGithubConnection}
+                    className={`rounded-lg px-4 py-2 text-sm font-medium ${
+                      isGithubConnected
+                        ? "border border-gray-200 text-bp-slate"
+                        : "bg-bp-navy text-white"
+                    }`}
+                  >
+                    {isGithubConnected ? "Disconnect" : "Connect"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
